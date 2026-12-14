@@ -2,7 +2,8 @@
    Para activarla, pega la URL y la clave "anon public" de tu proyecto Supabase en config.js. */
 (function () {
   const cfg = window.FR_CONFIG || {};
-  if (!cfg.supabaseUrl || !cfg.supabaseKey || !window.supabase) return;
+  if (!cfg.supabaseUrl || !cfg.supabaseKey) { window.frErr = 'Falta config.js'; return; }
+  if (!window.supabase) { window.frErr = 'No cargó la librería de Supabase'; return; }
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
   window.frSupabase = sb;
   window.frBlob = id => sb.storage.from('fotos').getPublicUrl(id).data.publicUrl;
@@ -47,7 +48,7 @@
     let { data: { session } } = await sb.auth.getSession();
     if (!session) {
       const r = await sb.auth.signInAnonymously();
-      if (r.error) { console.warn('Supabase: activa "Allow anonymous sign-ins"', r.error); return null; }
+      if (r.error) { window.frErr = 'Inicio anónimo: ' + (r.error.message || r.error); return null; }
       session = r.data.session;
     }
     const uid = session.user.id;

@@ -476,7 +476,7 @@ $('#sIn').addEventListener('submit',async e=>{
     try{await add('lugares',{v:vkey(c),tipo:$('#lTipo').value,nom:$('#lNom').value.trim().slice(0,60),dir:$('#lDir').value.trim().slice(0,100),link:$('#lLink').value.trim().slice(0,200),t:Date.now()});toast('Agregado')}catch(err){toast('No se pudo agregar')}return}
   if(e.target.id!=='fCm')return;e.preventDefault();
   const t=$('#cmTxt').value.trim();if(!t)return;
-  if(!db){$('#cmHint').textContent='Sin conexión a la comunidad en esta vista.';return}
+  if(!db){$('#cmHint').textContent='Sin conexión a la comunidad'+(window.frErr?' ('+window.frErr+')':'')+'.';return}
   if(!nick){openNick();return}
   try{await add('comentarios',{item:openItem,txt:t.slice(0,500),nick,uid:me,t:Date.now()});$('#cmTxt').value='';toast('Comentario publicado')}catch(err){$('#cmHint').textContent='No se pudo publicar: '+(err.message||err)}
 });
@@ -596,7 +596,7 @@ renderHero();renderList();renderFeed();renderPoll();
 (async()=>{
   let d,u,a;
   if(window.claude?.use){[d,u,a]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('assets')])}
-  else if(window.frBackend){try{const r=await window.frBackend();if(r){d=r.db;u=r.user;a=r.assets;webAuth=r}}catch(e){console.warn(e)}renderAdm()}
+  else if(window.frBackend){try{const r=await window.frBackend();if(r){d=r.db;u=r.user;a=r.assets;webAuth=r}}catch(e){window.frErr=String(e.message||e)}renderAdm()}
   else return;
   if(!d||!u){renderFeed();return}
   db=d;assets=a;rawMe=String(await u.id());me=rawMe.replace(/[^A-Za-z0-9_-]/g,'_');isOwner=(await u.isOwner?.())??false;
