@@ -70,6 +70,41 @@
         if (error) throw error;
       },
       async logout() { await sb.auth.signOut(); location.reload(); },
+      cuenta: {
+        anonimo: !!session.user.is_anonymous,
+        email: session.user.email || '',
+        google: !!cfg.google,
+        // Paso 1: manda un correo con código (y enlace). Si la sesión es anónima, la convierte en cuenta y conserva lo publicado.
+        async enviar(email) {
+          const back = location.origin + location.pathname;
+          if (session.user.is_anonymous) {
+            const r = await sb.auth.updateUser({ email }, { emailRedirectTo: back });
+            if (!r.error) return 'nueva';
+            if (!/already|registered|exists|registrad/i.test(r.error.message || '')) throw r.error;
+          }
+          const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back, shouldCreateUser: true } });
+          if (error) throw error;
+          return 'entrar';
+        },
+        // Paso 2: código de 6 dígitos del correo
+        async verificar(email, token, modo) {
+          const { error } = await sb.auth.verifyOtp({ email, token, type: modo === 'nueva' ? 'email_change' : 'email' });
+          if (error) throw error;
+          location.reload();
+        },
+        async conGoogle() {
+          const back = location.origin + location.pathname;
+          const r = session.user.is_anonymous
+            ? await sb.auth.linkIdentity({ provider: 'google', options: { redirectTo: back } })
+            : await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back } });
+          if (r.error) throw r.error;
+        },
+        async borrar() {
+          const r = await sb.functions.invoke('cuenta', { body: { action: 'borrar' } });
+          if (r.error) throw r.error;
+          await sb.auth.signOut(); location.reload();
+        }
+      },
       push: {
         supported: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
         async current() {

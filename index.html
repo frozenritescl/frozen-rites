@@ -73,6 +73,7 @@ nav.tabs button[aria-current=true] svg{stroke:var(--red)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
 .chips button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);background:#111;font-family:"Special Elite";font-size:14px;border-radius:20px}
 .chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+fieldset.vis{border:0;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:8px}fieldset.vis .chk{white-space:nowrap;flex:1 1 auto}#ctaBox{padding:0 16px 20px}fieldset.vis legend{padding:0;margin-bottom:6px}
 .chips button{display:inline-flex;align-items:center;gap:6px}.ci{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mes{font-family:"Pirata One";font-size:26px;padding:16px 16px 6px;color:#ff5a5f;border-bottom:1px dashed #3a1111;margin:0 16px}
 .ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
@@ -197,7 +198,7 @@ form.f label{font-family:"Special Elite";font-size:15px;margin-top:4px}
   <h1>Frozen Rites</h1>
   <span class="sp"></span>
   <button id="bShareTop" type="button" aria-label="Compartir la app">Compartir</button>
-  <button id="bNick" type="button">Tu apodo</button>
+  <button id="bNick" type="button">Tu cuenta</button>
 </header>
 
 <main>
@@ -331,9 +332,14 @@ form.f label{font-family:"Special Elite";font-size:15px;margin-top:4px}
 </nav>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detalle"><div class="in" id="sIn"></div></div>
-<div class="sheet" id="nickS" role="dialog" aria-modal="true" aria-label="Tu apodo"><div class="in">
-  <div class="grab"><h2 style="font-size:30px">Tu apodo</h2><button class="x-close" type="button" data-close aria-label="Cerrar">×</button></div>
-  <form class="f" id="fNick"><input id="nick" maxlength="30" placeholder="Ej: Hijo del Invierno" aria-label="Apodo" required><p class="hint">Así te verán en comentarios e historias.</p><button class="btn red" type="submit">Guardar</button></form>
+<div class="sheet" id="nickS" role="dialog" aria-modal="true" aria-label="Tu cuenta"><div class="in">
+  <div class="grab"><h2 style="font-size:30px">Tu cuenta</h2><button class="x-close" type="button" data-close aria-label="Cerrar">×</button></div>
+  <form class="f" id="fNick"><label class="hint" for="nick">Tu apodo</label><input id="nick" maxlength="30" placeholder="Ej: Hijo del Invierno" aria-label="Apodo">
+  <fieldset class="vis"><legend class="hint">Cómo te ven en comentarios e historias</legend>
+  <label class="chk"><input type="radio" name="vis" value="pub" checked> Con mi apodo</label>
+  <label class="chk"><input type="radio" name="vis" value="anon"> Como Anónimo</label></fieldset>
+  <button class="btn red" type="submit">Guardar</button><p class="hint" id="nkH"></p></form>
+  <div id="ctaBox"></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -357,8 +363,8 @@ const rById=Object.fromEntries(DATA.rs.map(r=>['r'+r.n,r]));
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-let nick=store('fr-nick')||'';
-const showNick=()=>{$('#bNick').textContent=nick?nick:'Tu apodo'};showNick();
+let nick=store('fr-nick')||'';let anonMode=store('fr-anon')==='1';const pubNick=()=>anonMode?'Anónimo':nick;const hasId=()=>anonMode||!!nick;
+const showNick=()=>{$('#bNick').textContent=anonMode?'Anónimo':(nick||'Tu cuenta')};showNick();
 
 /* estilo */
 const FAM=[['Todo',null],['Black',/black|viking|raw/i],['Death',/death|grind/i],['Thrash',/thrash|speed|crossover/i],['Doom',/doom|stoner|sludge|drone/i],['Heavy',/heavy|power|neocl|glam/i],['Otros',null]];
@@ -544,8 +550,8 @@ $('#sIn').addEventListener('submit',async e=>{
   if(e.target.id!=='fCm')return;e.preventDefault();
   const t=$('#cmTxt').value.trim();if(!t)return;
   if(!db){$('#cmHint').textContent='Sin conexión a la comunidad'+(window.frErr?' ('+window.frErr+')':'')+'.';return}
-  if(!nick){openNick();return}
-  try{await add('comentarios',{item:openItem,txt:t.slice(0,500),nick,uid:me,t:Date.now()});$('#cmTxt').value='';toast('Comentario publicado')}catch(err){$('#cmHint').textContent='No se pudo publicar: '+(err.message||err)}
+  if(!hasId()){openNick();return}
+  try{await add('comentarios',{item:openItem,txt:t.slice(0,500),nick:pubNick(),uid:me,t:Date.now()});$('#cmTxt').value='';toast('Comentario publicado')}catch(err){$('#cmHint').textContent='No se pudo publicar: '+(err.message||err)}
 });
 $('#sIn').addEventListener('click',async e=>{
   if(e.target.id==='bVoy'){
@@ -571,9 +577,30 @@ addEventListener('hashchange',()=>go(location.hash.slice(1)));
 go(location.hash.slice(1)||'agenda');
 
 /* apodo */
-function openNick(){$('#nick').value=nick;$('#nickS').classList.add('on');setTimeout(()=>$('#nick').focus(),50)}
+/* cuenta */
+let ctaMail='',ctaModo='';
+function renderCuenta(){
+  const el=$('#ctaBox');const C=webAuth?.cuenta;
+  if(!C){el.innerHTML=window.claude?'':`<p class="hint" style="margin-top:14px">Las cuentas se activan cuando hay conexión con la comunidad.</p>`;return}
+  if(!C.anonimo){el.innerHTML=`<div class="blk"><h4>Tu cuenta</h4><p class="hint" style="margin:0 0 8px">Entraste como ${esc(C.email)}. Tus comentarios, fotos y avisos quedan guardados y puedes entrar desde otro teléfono con el mismo correo.</p><div class="row"><button class="btn sm" type="button" id="ctOut">Cerrar sesión</button><button class="btn sm" type="button" id="ctDel">Borrar mi cuenta</button></div><p class="hint" id="ctH"></p></div>`;return}
+  el.innerHTML=`<div class="blk"><h4>Crea tu cuenta o entra</h4><p class="hint" style="margin:0 0 8px">Sin contraseña: te mandamos un código al correo. Así guardas lo que publicas y entras desde cualquier teléfono. Tu correo nunca se muestra.</p>
+  ${ctaModo?`<form class="f" id="fCod" style="padding:0"><input id="ctCod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código del correo" aria-label="Código" required><button class="btn red" type="submit">Entrar</button><p class="hint" id="ctH">Te mandamos un correo a ${esc(ctaMail)}. Escribe el código o abre el enlace desde este mismo teléfono. <button class="del" type="button" id="ctBack">cambiar correo</button></p></form>`
+  :`<form class="f" id="fMail" style="padding:0"><input type="email" id="ctMail" autocomplete="email" placeholder="tu@correo.cl" aria-label="Correo" required><button class="btn red" type="submit">Recibir código</button><p class="hint" id="ctH"></p></form>`}
+  ${C.google?`<button class="btn sm" type="button" id="ctG" style="margin-top:8px">Continuar con Google</button>`:''}</div>`;
+}
+$('#ctaBox').addEventListener('submit',async e=>{e.preventDefault();const C=webAuth?.cuenta;if(!C)return;const h=()=>$('#ctH');
+  if(e.target.id==='fMail'){const m=$('#ctMail').value.trim();h().textContent='Enviando . . .';try{ctaModo=await C.enviar(m);ctaMail=m;renderCuenta()}catch(err){h().textContent=/rate|limit|seconds/i.test(err.message||'')?'Espera un minuto y vuelve a intentar.':'No se pudo: '+(err.message||err)}}
+  if(e.target.id==='fCod'){h().textContent='Revisando . . .';try{await C.verificar(ctaMail,$('#ctCod').value.trim(),ctaModo)}catch(err){h().textContent='Código incorrecto o vencido. Pide uno nuevo.'}}});
+$('#ctaBox').addEventListener('click',async e=>{const C=webAuth?.cuenta;if(!C)return;const id=e.target.id;
+  if(id==='ctBack'){ctaModo='';renderCuenta()}
+  if(id==='ctG'){try{await C.conGoogle()}catch(err){$('#ctH').textContent='No se pudo: '+(err.message||err)}}
+  if(id==='ctOut')webAuth.logout();
+  if(id==='ctDel'){const b=e.target;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toca de nuevo para borrar todo';$('#ctH').textContent='Se borran tu cuenta, tus comentarios, fotos, votos y avisos. No se puede deshacer.';return}
+    $('#ctH').textContent='Borrando . . .';try{await C.borrar()}catch(err){$('#ctH').textContent='No se pudo: '+(err.message||err)}}});
+
+function openNick(){$('#nick').value=nick;for(const r of document.querySelectorAll('[name=vis]'))r.checked=(r.value==='anon')===anonMode;$('#nkH').textContent='';renderCuenta();$('#nickS').classList.add('on')}
 $('#bNick').addEventListener('click',openNick);
-$('#fNick').addEventListener('submit',e=>{e.preventDefault();nick=$('#nick').value.trim().slice(0,30);store('fr-nick',nick);showNick();$('#nickS').classList.remove('on');toast('Listo, '+nick)});
+$('#fNick').addEventListener('submit',e=>{e.preventDefault();const n=$('#nick').value.trim().slice(0,30);const an=document.querySelector('[name=vis]:checked').value==='anon';if(!n&&!an){$('#nkH').textContent='Escribe un apodo o elige aparecer como Anónimo.';return}nick=n;anonMode=an;store('fr-nick',nick);store('fr-anon',an?'1':'0');showNick();if(db&&me)db.doc('perfiles/'+me).set({nick,anon:an,t:Date.now()}).catch(()=>{});$('#nickS').classList.remove('on');toast(an?'Vas a aparecer como Anónimo':'Listo, '+nick)});
 
 /* comunidad */
 $('#pConc').innerHTML='<option value="">¿De qué tocata? (opcional)</option>'+DATA.cs.filter(c=>pd(c.f)<=new Date(today.getTime()+86400000*60)).map(c=>`<option value="${c.id}">${esc(c.b)} · ${fecha(c)}</option>`).join('');
@@ -586,12 +613,12 @@ $('#fPost').addEventListener('submit',async e=>{
   e.preventDefault();const t=$('#pTxt').value.trim();const h=$('#pHint');
   if(!t&&!pFile){h.textContent='Escribe algo o agrega una foto.';return}
   if(!db){h.textContent='La comunidad no está disponible en esta vista.';return}
-  if(!nick){openNick();return}
+  if(!hasId()){openNick();return}
   $('#pSend').disabled=true;h.textContent='Publicando . . .';
   try{
     let foto=null;
     if(pFile){if(!assets)throw new Error('Subir fotos no está habilitado para tu cuenta');const up=await assets.upload(await shrink(pFile));foto=up.id}
-    await add('historias',{txt:t.slice(0,600),conc:$('#pConc').value,foto,nick,uid:me,t:Date.now()});
+    await add('historias',{txt:t.slice(0,600),conc:$('#pConc').value,foto,nick:pubNick(),uid:me,t:Date.now()});
     $('#pTxt').value='';pFile=null;$('#pFile').value='';$('#pPrev').style.display='none';$('#pDropT').textContent='Agregar foto (opcional)';h.textContent='';toast('Historia publicada');
   }catch(err){h.textContent='No se pudo publicar: '+(err.message||err)}
   $('#pSend').disabled=false;
@@ -617,8 +644,8 @@ function renderPoll(){
   $('#pollN').textContent=tot?`${tot} votos`:(db?'Sin votos todavía.':'');
 }
 $('#poll').addEventListener('click',async e=>{const b=e.target.closest('[data-v]');if(!b)return;if(!db){toast('Sin conexión a la comunidad');return}try{await db.doc('votos/'+me).set({r:+b.dataset.v,t:Date.now()});toast('Voto guardado')}catch(err){toast('No se pudo votar')}});
-$('#fCon').addEventListener('submit',async e=>{e.preventDefault();if(!db){$('#cHint').textContent='Sin conexión a la comunidad.';return}if(!nick){openNick();return}
-  try{await db.doc('concurso/'+me).set({resp:$('#cAns').value.trim().slice(0,80),nick,t:Date.now()});$('#cHint').textContent='Quedaste participando (prueba). Puedes cambiar tu respuesta cuando quieras.'}catch(err){$('#cHint').textContent='No se pudo: '+(err.message||err)}});
+$('#fCon').addEventListener('submit',async e=>{e.preventDefault();if(!db){$('#cHint').textContent='Sin conexión a la comunidad.';return}if(!hasId()){openNick();return}
+  try{await db.doc('concurso/'+me).set({resp:$('#cAns').value.trim().slice(0,80),nick:pubNick(),t:Date.now()});$('#cHint').textContent='Quedaste participando (prueba). Puedes cambiar tu respuesta cuando quieras.'}catch(err){$('#cHint').textContent='No se pudo: '+(err.message||err)}});
 
 
 /* aliados y opiniones */
