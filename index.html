@@ -7,6 +7,8 @@
 <meta name="claude:search" content="App web de prueba de Frozen Rites, una página de metal chilena. Muestra la agenda de conciertos de metal en Chile con enlaces a la compra de entradas, las reseñas diarias de discos llamadas Rituales, una sección de comunidad para comentar y compartir fotos de tocatas, y un espacio para tiendas aliadas y concursos. Estética de fanzine fotocopiado en blanco, negro y rojo.">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -71,6 +73,7 @@ nav.tabs button[aria-current=true] svg{stroke:var(--red)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
 .chips button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);background:#111;font-family:"Special Elite";font-size:14px;border-radius:20px}
 .chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chips button{display:inline-flex;align-items:center;gap:6px}.ci{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .mes{font-family:"Pirata One";font-size:26px;padding:16px 16px 6px;color:#ff5a5f;border-bottom:1px dashed #3a1111;margin:0 16px}
 .ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
 .dt{border:1.5px solid var(--ink);text-align:center;padding:4px 0;height:fit-content;transform:rotate(-2deg)}
@@ -361,7 +364,8 @@ const showNick=()=>{$('#bNick').textContent=nick?nick:'Tu apodo'};showNick();
 const FAM=[['Todo',null],['Black',/black|viking|raw/i],['Death',/death|grind/i],['Thrash',/thrash|speed|crossover/i],['Doom',/doom|stoner|sludge|drone/i],['Heavy',/heavy|power|neocl|glam/i],['Otros',null]];
 const fam=g=>{for(const[n,r]of FAM.slice(1,6))if(r.test(g))return n;return'Otros'};
 let fSel='Todo',qv='';
-$('#chips').innerHTML=FAM.map(([n])=>`<button type="button" aria-pressed="${n==='Todo'}" data-f="${n}">${n}</button>`).join('');
+const ICO={"Todo": "<path d=\"M12 3c1 3.5 4.5 5.5 4.5 10a4.5 4.5 0 0 1-9 0c0-2 1-3.4 2-4.4.3 1.6 1 2.6 2 3 0-3.2-.3-5.6.5-8.6z\"/>", "Black": "<path d=\"M12 3a7 7 0 0 0-7 7c0 2.6 1.3 4.3 3 5.3V19h8v-3.7c1.7-1 3-2.7 3-5.3a7 7 0 0 0-7-7z\"/><circle cx=\"9.3\" cy=\"10.5\" r=\"1.6\"/><circle cx=\"14.7\" cy=\"10.5\" r=\"1.6\"/><path d=\"M12 13l-1 2h2zM10 19v2M14 19v2M12 19v2\"/>", "Death": "<path d=\"M9 2h6l3 6-3 14H9L6 8z\"/><path d=\"M12 7v8M9.5 10h5\"/>", "Thrash": "<path d=\"M13 2L5 14h6l-1 8 8-12h-6z\"/>", "Doom": "<path d=\"M9 10h6v11H9z\"/><path d=\"M12 10V7\"/><path d=\"M12 2.5c1.2 1.5 1.6 2.4 1.6 3a1.6 1.6 0 0 1-3.2 0c0-.6.4-1.5 1.6-3z\"/><path d=\"M6 21h12\"/>", "Heavy": "<path d=\"M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z\"/><path d=\"M12 6v12M9.5 9h5\"/>", "Otros": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 5.5a6.5 6.5 0 0 1 6.5 6.5\"/>"};
+$('#chips').innerHTML=FAM.map(([n])=>`<button type="button" aria-pressed="${n==='Todo'}" data-f="${n}"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]}</svg>${n}</button>`).join('');
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fSel=b.dataset.f;for(const x of $('#chips').children)x.setAttribute('aria-pressed',x===b);renderList()});
 $('#q').addEventListener('input',e=>{qv=e.target.value.trim().toLowerCase();renderList()});
 
@@ -473,7 +477,8 @@ function extras(c){
   return `${ok?`<div class="blk"><h4>Cómo llegar</h4><p class="hint" style="margin:0 0 8px">${esc(place)}</p><div class="row">
   <a class="btn sm" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(place)}">Metro y micro</a>
   <a class="btn sm" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${encodeURIComponent(place)}">En auto</a>
-  <a class="btn sm" href="https://waze.com/ul?navigate=yes&q=${encodeURIComponent(place)}">Waze</a></div></div>`:''}
+  <a class="btn sm" href="https://waze.com/ul?navigate=yes&q=${encodeURIComponent(place)}">Waze</a>
+  <a class="btn sm" href="${gm('estacionamiento cerca de '+place)}">Estacionamientos cerca</a></div></div>`:''}
   ${B.length?`<div class="blk"><h4>Para ir calentando</h4>${B.map(b=>`<p style="margin:6px 0 6px"><b class="gt" style="font-size:20px">${esc(b)}</b></p><div class="row" style="margin-bottom:8px">
   <a class="btn sm" href="https://open.spotify.com/search/${encodeURIComponent(b)}">Spotify</a>
   <a class="btn sm" href="https://music.youtube.com/search?q=${encodeURIComponent(b)}">YouTube Music</a>
