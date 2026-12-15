@@ -359,7 +359,7 @@ const pd=f=>{const[a,m,d]=f.split('-').map(Number);return new Date(a,m-1,d)};
 const today=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
 const cs=DATA.cs.filter(c=>pd(c.f)>=today);
 const byId=Object.fromEntries(DATA.cs.map(c=>[c.id,c]));
-const rById=Object.fromEntries(DATA.rs.map(r=>['r'+r.n,r]));
+let RS=DATA.rs.slice();let rById=Object.fromEntries(RS.map(r=>['r'+r.n,r]));
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -387,7 +387,7 @@ const fecha=c=>{const d=pd(c.f);return `${DIA[d.getDay()]} ${d.getDate()} de ${M
 
 /* estado compartido */
 let webAuth=null,db=null,me=null,rawMe=null,isOwner=false,assets=null;
-const S={com:[],voy:[],posts:[],likes:[],votos:[],con:[],afiches:[],lugares:[],aliados:[],noticias:[]};
+const S={com:[],voy:[],posts:[],likes:[],votos:[],con:[],afiches:[],lugares:[],aliados:[],noticias:[],rituales:[]};
 const countCom=id=>S.com.filter(x=>x.item===id).length;
 const countVoy=id=>S.voy.filter(x=>x.item===id).length;
 const iVoy=id=>me&&S.voy.some(x=>x.item===id&&x.uid===me);
@@ -530,9 +530,9 @@ function icsUrl(c){
 function openR(id){
   const r=rById[id];if(!r)return;openItem=id;
   sheet(`<div class="grab"><span class="gt" style="font-size:22px">Ritual ${r.r}</span><button class="x-close" type="button" data-close aria-label="Cerrar">×</button></div>
-  <div class="rdet"><img class="cov" src="${r.img}" alt="Portada de ${esc(r.d)} de ${esc(r.b)}"><h2>${esc(r.b)}</h2><p class="al">${esc(r.d)} (${esc(r.a)})</p>
-  <dl class="kv">${r.fi.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-  ${r.t?`<div class="tx">${esc(r.t)}</div>`:''}
+  <div class="rdet"><img class="cov" src="${esc(r.img)}" alt="Portada de ${esc(r.d)} de ${esc(r.b)}"><h2>${esc(r.b)}</h2><p class="al">${esc(r.d)}${r.a?` (${esc(r.a)})`:''}</p>
+  <dl class="kv">${(r.fi||[]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+  ${r.t?`<div class="tx">${esc(r.t)}</div>`:''}${/^https:\/\/www\.instagram\.com\//.test(r.ig||'')?`<p style="margin:10px 0"><a class="btn sm" href="${esc(r.ig)}">Ver en Instagram</a></p>`:''}
   <div class="blk" style="border-color:#888"><h4>Escúchalo</h4><div class="row"><a class="btn sm" href="https://www.youtube.com/results?search_query=${encodeURIComponent(r.b+' '+r.d+' full album')}">YouTube</a><a class="btn sm" href="https://music.youtube.com/search?q=${encodeURIComponent(r.b+' '+r.d)}">YouTube Music</a><a class="btn sm" href="https://open.spotify.com/search/${encodeURIComponent(r.b+' '+r.d)}">Spotify</a></div></div>
   <div class="blk" style="border-color:#888"><h4>Consíguelo</h4><p class="hint dimp" style="margin:0 0 8px">Vinilo, CD o cassette. Discogs es lo más completo y envía a Chile.</p><div class="row"><a class="btn sm" href="https://www.discogs.com/search/?type=all&q=${encodeURIComponent(r.b+' '+r.d)}">Discogs</a><a class="btn sm" href="https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(r.b+' '+r.d)}">eBay</a><a class="btn sm" href="https://www.amazon.com/s?k=${encodeURIComponent(r.b+' '+r.d)}">Amazon</a></div></div>
   ${cmBlock(id)}</div>`,true);
@@ -566,7 +566,17 @@ async function add(col,data){return db.doc(col+'/'+rid()).set(data)}
 async function delDoc(p){try{await db.doc(p).delete();toast('Borrado')}catch(e){toast('No se pudo borrar')}}
 
 /* rituales */
-$('#rgrid').innerHTML=DATA.rs.slice().sort((a,b)=>b.n-a.n).map(r=>`<button type="button" class="rc" data-r="r${r.n}"><img src="${r.img}" alt="" loading="lazy"><b>Ritual ${r.r}</b><span>${esc(r.b)}</span><span><i>${esc(r.d)}</i> · ${r.a}</span></button>`).join('');
+const pedidas=new Set();
+function rImg(x){return x.img?blob(x.img):(x.src||'')}
+function renderRit(){
+  const M=new Map(DATA.rs.map(r=>[r.n,r]));
+  for(const x of (S.rituales||[])){const n=+x.n;if(!n||!x.b)continue;const base=M.get(n);
+    M.set(n,{...(base||{fi:[]}),n,r:x.r||base?.r||String(n),b:x.b,d:x.d||base?.d||'',a:x.a||base?.a||'',t:x.t||base?.t||'',ig:x.ig||'',img:base?.img&&!x.src&&!x.img?base.img:rImg(x)});
+    if(!x.img&&x.src&&webAuth?.portada&&!pedidas.has(x._id)){pedidas.add(x._id);webAuth.portada(x._id).catch(()=>{})}}
+  RS=[...M.values()];rById=Object.fromEntries(RS.map(r=>['r'+r.n,r]));
+  $('#rgrid').innerHTML=RS.slice().sort((a,b)=>b.n-a.n).map(r=>`<button type="button" class="rc" data-r="r${r.n}"><img src="${esc(r.img)}" alt="" loading="lazy"><b>Ritual ${r.r}</b><span>${esc(r.b)}</span><span><i>${esc(r.d)}</i>${r.a?` · ${esc(r.a)}`:''}</span></button>`).join('');
+}
+renderRit();
 $('#rgrid').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)openR(b.dataset.r)});
 
 /* tabs */
@@ -741,7 +751,7 @@ renderHero();renderList();renderFeed();renderPoll();renderNews();
   live('afiches','afiches',renderAfi);
   live('lugares','lugares',renderLug);
   live('aliados','aliados',()=>{renderAli();renderOwn()});
-  live('noticias','noticias',renderNews);
+  live('noticias','noticias',renderNews);live('rituales','rituales',renderRit);
   renderOwn();renderAdm();renderNAdm();renderAv();
   renderFeed();renderPoll();
 })();

@@ -70,6 +70,7 @@
         if (error) throw error;
       },
       async logout() { await sb.auth.signOut(); location.reload(); },
+      async portada(id) { const r = await sb.functions.invoke('portada', { body: { id } }); if (r.error) throw r.error; return r.data; },
       cuenta: {
         anonimo: !!session.user.is_anonymous,
         email: session.user.email || '',
