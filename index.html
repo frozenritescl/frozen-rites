@@ -109,6 +109,7 @@ nav.tabs button[aria-current=true] svg{stroke:var(--red)}
 .ali small{position:absolute;top:-10px;right:10px;background:var(--ink);color:#000;font-family:"Special Elite";font-size:12px;padding:1px 8px}
 .ali b{display:block;font-family:"Pirata One";font-weight:400;font-size:24px;line-height:1.1}
 .ali span{font-size:14px;color:#cfcdc6}
+.calm{flex-basis:100%}.calm summary{list-style:none;cursor:pointer;width:fit-content}.calm summary::-webkit-details-marker{display:none}
 /* comments */
 .cm{padding:8px 16px 0}
 .cm h3{font-size:26px;margin:14px 0 8px}
@@ -425,7 +426,10 @@ function openC(id){
   <div class="det"><h2>${esc(c.b)}</h2><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
   ${c.n?`<p class="note">${esc(c.n)}</p>`:''}
   <div class="row pad" style="padding-top:4px">${c.u?`<a class="btn red" href="${esc(c.u)}">Comprar entradas</a>`:`<span class="btn" aria-disabled="true" style="opacity:.5">Entradas por confirmar</span>`}
-  <a class="btn" href="${esc(gcal(c))}">Agregar al calendario</a>
+  <details class="calm"><summary class="btn">Agregar al calendario</summary><div class="row" style="margin-top:8px">
+  <a class="btn sm" href="${esc(gcal(c))}">Google Calendar</a>
+  <a class="btn sm" href="${esc(ocal(c))}">Outlook</a>
+  <a class="btn sm" href="${esc(icsUrl(c))}" download="${esc(c.id)}-frozen-rites.ics">Apple / otro</a></div></details>
   <button class="btn" type="button" id="bVoy" aria-pressed="${iVoy(id)}">${iVoy(id)?'Voy ✓':'Voy'}</button></div>
   <p class="hint pad" style="padding-top:0" id="voyN">${countVoy(id)} personas de la comunidad van</p>
   <div id="afi"></div>
@@ -469,6 +473,23 @@ function renderLug(){
   const L=S.lugares.filter(x=>x.v===k);
   el.innerHTML=L.length?`<p class="hint" style="margin:0 0 4px">Recomendados por Frozen Rites</p>`+L.map(x=>`<div class="lug"><b>${esc(x.tipo)} · ${esc(x.nom)}</b>${x.dir?`<p>${esc(x.dir)}</p>`:''}<div class="row" style="margin-top:6px">${/^https:\/\//.test(x.link||'')?`<a class="btn sm" href="${esc(x.link)}">Ver local</a>`:''}<a class="btn sm" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent((x.dir||x.nom)+', '+c.c+', Chile')}">Cómo llegar</a>${isOwner?`<button class="del" type="button" data-del="lugares/${esc(x._id)}">quitar</button>`:''}</div></div>`).join(''):'<p class="hint" style="margin:0">Pronto: bares y locales aliados cerca del recinto. Mientras, búscalos en el mapa:</p>';
   const o=$('#lugOwn');if(o)o.innerHTML=isOwner?`<form class="f" id="fLug" style="padding:12px 0 0"><p class="hint">Agregar recomendado (vale para todos los eventos en ${esc(venue(c))}). Solo tú ves esto.</p><select id="lTipo" aria-label="Tipo"><option>Bar</option><option>Comida</option><option>Estacionamiento</option><option>Tienda</option></select><input id="lNom" maxlength="60" placeholder="Nombre del local" aria-label="Nombre" required><input id="lDir" maxlength="100" placeholder="Dirección" aria-label="Dirección"><input id="lLink" maxlength="200" placeholder="Link (Instagram o web, https://...)" aria-label="Link"><button class="btn red" type="submit">Agregar</button></form>`:'';
+}
+
+function tparts(c){const m=(c.h||'').match(/(\d{1,2}):(\d{2})/);return m?{h:+m[1],mi:+m[2]}:null}
+const pad=n=>String(n).padStart(2,'0');
+function ocal(c){
+  const t=tparts(c);const p=new URLSearchParams({path:'/calendar/action/compose',rru:'addevent',subject:c.b,location:`${venue(c)}, ${c.c}`,body:`${c.i?'Con '+c.i+'. ':''}Entradas: ${c.u||PC}. Vía Frozen Rites.`});
+  if(t){const e=Math.min(23,t.h+3);p.set('startdt',`${c.f}T${pad(t.h)}:${pad(t.mi)}:00`);p.set('enddt',`${c.f}T${pad(e)}:${pad(t.mi)}:00`)}
+  else{const n=pd(c.f);n.setDate(n.getDate()+1);p.set('startdt',c.f);p.set('enddt',`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`);p.set('allday','true')}
+  return 'https://outlook.live.com/calendar/0/deeplink/compose?'+p;
+}
+function icsUrl(c){
+  const t=tparts(c);const d=c.f.replace(/-/g,'');const x=s=>String(s).replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  let ds,de;
+  if(t){ds=`DTSTART:${d}T${pad(t.h)}${pad(t.mi)}00`;de=`DTEND:${d}T${pad(Math.min(23,t.h+3))}${pad(t.mi)}00`}
+  else{const n=pd(c.f);n.setDate(n.getDate()+1);ds=`DTSTART;VALUE=DATE:${d}`;de=`DTEND;VALUE=DATE:${n.getFullYear()}${pad(n.getMonth()+1)}${pad(n.getDate())}`}
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Frozen Rites//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',`UID:${c.id}-${d}@frozenrites`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,ds,de,`SUMMARY:${x(c.b)}`,`LOCATION:${x(venue(c)+', '+c.c)}`,`DESCRIPTION:${x((c.i?'Con '+c.i+'. ':'')+'Entradas: '+(c.u||PC)+'. Vía Frozen Rites.')}`,...(c.u?[`URL:${c.u}`]:[]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Hoy hay tocata','TRIGGER:-PT3H','END:VALARM','END:VEVENT','END:VCALENDAR'];
+  return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(L.join('\r\n'));
 }
 function openR(id){
   const r=rById[id];if(!r)return;openItem=id;
