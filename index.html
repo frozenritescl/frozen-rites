@@ -42,8 +42,8 @@ button{cursor:pointer}
 main{max-width:720px;margin:0 auto;padding:0 0 calc(96px + env(safe-area-inset-bottom))}
 section[data-v]{display:none}
 section[data-v].on{display:block}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#050505;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{background:none;border:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--dim);font-family:"Special Elite";font-size:13px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#050505;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{background:none;border:0;min-height:62px;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--dim);font-family:"Special Elite";font-size:13px}
 nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-current=true]{color:var(--ink)}
 nav.tabs button[aria-current=true] svg{stroke:var(--red)}
@@ -110,6 +110,12 @@ nav.tabs button[aria-current=true] svg{stroke:var(--red)}
 .ali b{display:block;font-family:"Pirata One";font-weight:400;font-size:24px;line-height:1.1}
 .ali span{font-size:14px;color:#cfcdc6}
 .calm{flex-basis:100%}.calm summary{list-style:none;cursor:pointer;width:fit-content}.calm summary::-webkit-details-marker{display:none}
+.chk{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid #333;font-family:"Special Elite";font-size:14px}
+.chk input{width:18px;height:18px;accent-color:var(--red)}
+.nw{margin:0 16px 14px;padding:14px;border-left:3px solid var(--red);background:#101010}
+.nw h3{font-size:26px}
+.nw p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nw small{color:var(--dim);font-family:"Special Elite"}
 /* comments */
 .cm{padding:8px 16px 0}
 .cm h3{font-size:26px;margin:14px 0 8px}
@@ -211,6 +217,24 @@ form.f label{font-family:"Special Elite";font-size:15px;margin-top:4px}
   <p class="hint pad">Datos verificados por Frozen Rites al 14 de diciembre de 2026. Lo que dice "Por confirmar" todavía no aparece en la ticketera.</p>
 </section>
 
+<!-- NOTICIAS -->
+<section data-v="noticias">
+  <div class="sh"><h2>Noticias</h2><small id="nCount"></small></div>
+  <div class="box" id="avBox" hidden>
+    <h3>Avisos al celular</h3>
+    <p class="hint" style="margin:6px 0 10px">Te avisamos cuando se confirma un concierto, sale un Ritual o hay una noticia.</p>
+    <div class="row" id="avTemas" style="margin-bottom:10px">
+      <label class="chk"><input type="checkbox" value="conciertos" checked> Conciertos</label>
+      <label class="chk"><input type="checkbox" value="rituales" checked> Rituales</label>
+      <label class="chk"><input type="checkbox" value="noticias" checked> Noticias</label>
+    </div>
+    <div class="row"><button class="btn red" type="button" id="avOn">Activar avisos</button><button class="btn sm" type="button" id="avOff" hidden>Desactivar</button></div>
+    <p class="hint" id="avHint" style="margin-top:8px"></p>
+  </div>
+  <div id="nAdm"></div>
+  <div id="news"></div>
+</section>
+
 <!-- RITUALES -->
 <section data-v="rituales" class="zine">
   <div class="rhead">
@@ -297,6 +321,7 @@ form.f label{font-family:"Special Elite";font-size:15px;margin-top:4px}
 
 <nav class="tabs" aria-label="Secciones">
   <button type="button" data-t="agenda" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
+  <button type="button" data-t="noticias"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg>Noticias</button>
   <button type="button" data-t="rituales"><svg viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2"/><path d="M20 4v14h-5a2 2 0 0 0-2 2"/></svg>Rituales</button>
   <button type="button" data-t="comunidad"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Tocatas</button>
   <button type="button" data-t="tiendas"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Concursos</button>
@@ -352,7 +377,7 @@ const fecha=c=>{const d=pd(c.f);return `${DIA[d.getDay()]} ${d.getDate()} de ${M
 
 /* estado compartido */
 let webAuth=null,db=null,me=null,rawMe=null,isOwner=false,assets=null;
-const S={com:[],voy:[],posts:[],likes:[],votos:[],con:[],afiches:[],lugares:[],aliados:[]};
+const S={com:[],voy:[],posts:[],likes:[],votos:[],con:[],afiches:[],lugares:[],aliados:[],noticias:[]};
 const countCom=id=>S.com.filter(x=>x.item===id).length;
 const countVoy=id=>S.voy.filter(x=>x.item===id).length;
 const iVoy=id=>me&&S.voy.some(x=>x.item===id&&x.uid===me);
@@ -534,7 +559,7 @@ $('#rgrid').innerHTML=DATA.rs.slice().sort((a,b)=>b.n-a.n).map(r=>`<button type=
 $('#rgrid').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)openR(b.dataset.r)});
 
 /* tabs */
-const views=['agenda','rituales','comunidad','tiendas'];
+const views=['agenda','noticias','rituales','comunidad','tiendas'];
 function go(v){if(!views.includes(v))v='agenda';for(const s of document.querySelectorAll('section[data-v]'))s.classList.toggle('on',s.dataset.v===v);for(const b of document.querySelectorAll('nav.tabs button'))b.setAttribute('aria-current',b.dataset.t===v);scrollTo(0,0);store('fr-tab',v)}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){history.replaceState(null,'','#'+b.dataset.t);go(b.dataset.t)}});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
@@ -635,7 +660,37 @@ async function shareApp(){
 }
 $('#bShare').addEventListener('click',shareApp);$('#bShareTop').addEventListener('click',shareApp);
 
-renderHero();renderList();renderFeed();renderPoll();
+/* noticias */
+function renderNews(){
+  const L=S.noticias.slice().sort((a,b)=>b.t-a.t);
+  $('#nCount').textContent=L.length?`${L.length}`:'';
+  $('#news').innerHTML=L.length?L.map(n=>`<article class="nw"><small>${ago(n.t)}${n.fuente?' · '+esc(n.fuente):''}</small><h3>${esc(n.tit)}</h3>${n.txt?`<p>${esc(n.txt)}</p>`:''}<div class="row" style="margin-top:8px">${/^https:\/\//.test(n.link||'')?`<a class="btn sm" href="${esc(n.link)}">Leer la fuente</a>`:''}${isOwner?`<button class="del" type="button" data-del="noticias/${esc(n._id)}">borrar</button>`:''}</div></article>`).join('')
+  :`<p class="empty">${db?'Todavía no hay noticias.':'Las noticias llegan muy pronto.'}</p>`;
+}
+$('#news').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d)delDoc(d.dataset.del)});
+function renderNAdm(){
+  const el=$('#nAdm');if(!isOwner){el.innerHTML='';return}
+  el.innerHTML=`<div class="box" style="border-color:#7d0b10"><span class="ribbon">Solo tú ves esto</span><h3>Publicar noticia</h3>
+  <form class="f" id="fNews" style="padding:8px 0 0"><input id="nTit" maxlength="100" placeholder="Título" required aria-label="Título"><textarea id="nTxt" maxlength="800" placeholder="Texto (con la voz de la página)" aria-label="Texto"></textarea><input id="nFue" maxlength="60" placeholder="Fuente (ej. Blabbermouth)" aria-label="Fuente"><input id="nLink" maxlength="300" placeholder="Link de la fuente https://..." aria-label="Link"><label class="chk" style="width:fit-content"><input type="checkbox" id="nPush" ${webAuth?.push?'checked':'disabled'}> Enviar aviso al celular</label><button class="btn red" type="submit">Publicar</button><p class="hint" id="nH"></p></form>
+  ${webAuth?.push?`<h3 style="margin-top:14px">Enviar aviso</h3><form class="f" id="fAv" style="padding:8px 0 0"><select id="aTema" aria-label="Tema"><option value="conciertos">Concierto</option><option value="rituales">Ritual</option><option value="noticias">Noticia</option></select><input id="aTit" maxlength="80" placeholder="Título (ej. Ritual XV ya está arriba)" required aria-label="Título"><input id="aTxt" maxlength="200" placeholder="Texto corto" aria-label="Texto"><button class="btn red" type="submit">Enviar aviso</button><p class="hint" id="aH"></p></form>`:''}</div>`;
+}
+$('#nAdm').addEventListener('submit',async e=>{e.preventDefault();
+  if(e.target.id==='fNews'){const d={tit:$('#nTit').value.trim(),txt:$('#nTxt').value.trim(),fuente:$('#nFue').value.trim(),link:$('#nLink').value.trim(),t:Date.now()};
+    try{await add('noticias',d);let m='Publicada.';if($('#nPush').checked&&webAuth?.push){const r=await webAuth.push.send({tema:'noticias',titulo:d.tit,texto:d.txt.slice(0,180),url:APP_URL+'#noticias'});m+=` Aviso enviado a ${r.enviados} celulares.`}$('#nH').textContent=m;e.target.reset()}catch(err){$('#nH').textContent='No se pudo: '+(err.message||err)}}
+  if(e.target.id==='fAv'){const tema=$('#aTema').value;const hash={conciertos:'#agenda',rituales:'#rituales',noticias:'#noticias'}[tema];
+    try{const r=await webAuth.push.send({tema,titulo:$('#aTit').value.trim(),texto:$('#aTxt').value.trim(),url:APP_URL+hash});$('#aH').textContent=`Enviado a ${r.enviados} celulares${r.fallidos?`, ${r.fallidos} fallaron`:''}.`;e.target.reset()}catch(err){$('#aH').textContent='No se pudo: '+(err.message||err)}}
+});
+/* avisos */
+async function renderAv(){
+  const P=webAuth?.push;const box=$('#avBox');if(!P||!P.supported()){box.hidden=!!(P===undefined);if(P&&!P.supported()){box.hidden=false;$('#avOn').hidden=true;$('#avHint').textContent=/iPhone|iPad/.test(navigator.userAgent)?'En iPhone, primero agrega la app a tu inicio (Compartir → Agregar a inicio) y ábrela desde ahí.':'Tu navegador no permite avisos.'}return}
+  box.hidden=false;let cur=null;try{cur=await P.current()}catch(e){}
+  if(cur){for(const c of $('#avTemas').querySelectorAll('input'))c.checked=cur.includes(c.value);$('#avOn').textContent='Guardar preferencias';$('#avOff').hidden=false;$('#avHint').textContent='Avisos activados.'}
+}
+$('#avOn').addEventListener('click',async()=>{const t=[...$('#avTemas').querySelectorAll('input:checked')].map(x=>x.value);if(!t.length){$('#avHint').textContent='Elige al menos un tema.';return}
+  $('#avHint').textContent='Activando . . .';try{await webAuth.push.enable(t);toast('Avisos activados');renderAv()}catch(e){$('#avHint').textContent='No se pudo: '+(e.message||e)}});
+$('#avOff').addEventListener('click',async()=>{try{await webAuth.push.disable();$('#avOn').textContent='Activar avisos';$('#avOff').hidden=true;$('#avHint').textContent='Avisos desactivados.'}catch(e){}});
+
+renderHero();renderList();renderFeed();renderPoll();renderNews();
 
 /* conexión */
 (async()=>{
@@ -654,7 +709,8 @@ renderHero();renderList();renderFeed();renderPoll();
   live('afiches','afiches',renderAfi);
   live('lugares','lugares',renderLug);
   live('aliados','aliados',()=>{renderAli();renderOwn()});
-  renderOwn();renderAdm();
+  live('noticias','noticias',renderNews);
+  renderOwn();renderAdm();renderNAdm();renderAv();
   renderFeed();renderPoll();
 })();
 }

@@ -69,7 +69,38 @@
         const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
         if (error) throw error;
       },
-      async logout() { await sb.auth.signOut(); location.reload(); }
+      async logout() { await sb.auth.signOut(); location.reload(); },
+      push: {
+        supported: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+        async current() {
+          const reg = await navigator.serviceWorker.ready; const s = await reg.pushManager.getSubscription();
+          if (!s) return null;
+          const { data } = await sb.from('push_subs').select('temas').eq('endpoint', s.endpoint).maybeSingle();
+          return data ? data.temas : null;
+        },
+        async enable(temas) {
+          const perm = await Notification.requestPermission();
+          if (perm !== 'granted') throw new Error('Permiso de avisos denegado en el navegador');
+          const r = await sb.functions.invoke('avisos', { body: { action: 'key' } });
+          if (r.error) throw r.error;
+          const key = r.data.publicKey;
+          const pad = '='.repeat((4 - key.length % 4) % 4); const raw = atob((key + pad).replace(/-/g, '+').replace(/_/g, '/'));
+          const appKey = Uint8Array.from(raw, c => c.charCodeAt(0));
+          const reg = await navigator.serviceWorker.ready;
+          let s = await reg.pushManager.getSubscription();
+          if (!s) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+          const { error } = await sb.from('push_subs').upsert({ endpoint: s.endpoint, sub: s.toJSON(), temas, uid }, { onConflict: 'endpoint' });
+          if (error) throw error;
+        },
+        async disable() {
+          const reg = await navigator.serviceWorker.ready; const s = await reg.pushManager.getSubscription();
+          if (s) { await sb.from('push_subs').delete().eq('endpoint', s.endpoint); await s.unsubscribe(); }
+        },
+        async send(d) {
+          const r = await sb.functions.invoke('avisos', { body: { action: 'send', ...d } });
+          if (r.error) throw r.error; return r.data;
+        }
+      }
     };
   };
 })();
