@@ -5,25 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Frozen Rites</title>
 <meta name="claude:search" content="App web de prueba de Frozen Rites, una página de metal chilena. Muestra la agenda de conciertos de metal en Chile con enlaces a la compra de entradas, las reseñas diarias de discos llamadas Rituales, una sección de comunidad para comentar y compartir fotos de tocatas, y un espacio para tiendas aliadas y concursos. Estética de fanzine fotocopiado en blanco, negro y rojo.">
-<meta name="theme-color" content="#0a0a0a">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Frozen Rites">
-<meta name="description" content="La agenda del metal en Chile: entradas, cómo llegar, Rituales y la comunidad.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Frozen Rites">
-<meta property="og:description" content="La agenda del metal en Chile: entradas, cómo llegar, Rituales y la comunidad.">
-<meta property="og:url" content="https://frozenritescl.github.io/frozen-rites/">
-<meta property="og:image" content="https://frozenritescl.github.io/frozen-rites/compartir.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#141413">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=UnifrakturMaguntia&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0a0a0a;--ink:#ecebe6;--dim:#9a988f;--red:#c8161d;--red2:#7d0b10;--paper:#e9e6dd;--pink:#1a1a1a;--line:#2c2b28}
 *{box-sizing:border-box;min-width:0}
@@ -190,6 +174,68 @@ form.f label{font-family:"Special Elite";font-size:15px;margin-top:4px}
 .inst ol{margin:6px 0 0;padding-left:20px}
 .inst li{margin:4px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* === TEMA WEB (papel fanzine + negro; rojo solo en conciertos) === */
+:root{color-scheme:light;--bg:#cfcdc8;--ink:#141413;--dim:#55534f;--line:#a9a7a2;--paper:#d8d6d1;--bone:#e6e4df;--ash:#a9a7a2;--drop:#8f8d89;--red:#9e1b12;--red2:#6e130d}
+body{background:#cfcdc8 repeating-linear-gradient(0deg,#0000000a 0 1px,#0000 1px 3px);color:#2b2b29;font-family:"Special Elite","Courier Prime",monospace}
+body::before{mix-blend-mode:multiply;opacity:.1}
+h1,h2,h3,.gt,.dt b,.cd b,.rc b,.rdet .num,.blk h4,.ali b,.shop .lg,.mes{font-family:"UnifrakturMaguntia",serif!important}
+.top{background:#141413;color:#e6e4df;border-bottom:0}
+.top button{border-color:#55534f;color:#e6e4df}
+nav.tabs{background:#141413;border-top:0}
+nav.tabs button{color:#a9a7a2}
+nav.tabs button[aria-current=true]{color:#e6e4df}
+nav.tabs button[aria-current=true] svg{stroke:#e6e4df}
+:focus-visible{outline:2px solid #141413}
+/* la próxima tocata sigue negra con llamas rojas */
+.hero{color:#e6e4df;--ink:#e6e4df;--dim:#a9a7a2;border-bottom:3px solid var(--red)}
+.hero .btn{border-color:#e6e4df;color:#e6e4df}
+.hero .btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.hero .btn[aria-pressed=true]{background:#e6e4df;color:#141413}
+.kick{color:#ff9d8a}
+.ali{background:#141413;color:#e6e4df;border-color:#141413;box-shadow:3px 3px 0 var(--drop)}
+.ali small{background:var(--red);color:#e6e4df}
+.ali span{color:#c8c6c1}
+/* agenda: papel, con rojo en meses y filtros */
+.search{background:#e6e4df;border-color:#141413;color:#141413}
+.chips button{background:#e6e4df;border-color:#141413;color:#141413}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.mes{color:var(--red);border-bottom-color:#8f8d89}
+.ev{border-bottom-color:#a9a7a2;color:#141413}
+.ev p{color:#2b2b29}
+.dt{border-color:#141413;background:#d8d6d1;box-shadow:2px 2px 0 #8f8d89}
+.tag{border-color:var(--red);color:var(--red)}
+.tag.w{border-color:#55534f;color:#55534f}
+.btn{border-color:#141413}
+.btn[aria-pressed=true]{background:#141413;color:#e6e4df}
+/* fichas y hojas: papel */
+.sheet .in{background:#d8d6d1;color:#141413;border-top:3px solid #141413}
+.sheet .in>.grab{background:#d8d6d1}
+.sheet.paper .in{background:#d8d6d1}
+.note{border-color:var(--red);color:var(--red)}
+.afi img{border-color:#141413}
+.blk{border-color:#8f8d89}
+.lug{border-top-color:#a9a7a2}
+form.f textarea,form.f input,form.f select{background:#e6e4df;border-color:#55534f;color:#141413}
+.cmi{border-top-color:#a9a7a2}
+.del{color:#8e1b12}
+.chk{border-color:#55534f}
+/* noticias, tocatas, concursos: sin rojo */
+.nw{background:#d8d6d1;border-left:3px solid #141413;box-shadow:0 0 0 1px #141413,3px 3px 0 #8f8d89}
+.post{background:#d8d6d1;border-color:#141413;box-shadow:3px 3px 0 #8f8d89}
+.post .acts button{border-color:#55534f}
+.post .acts button[aria-pressed=true]{border-color:#141413;background:#141413;color:#e6e4df}
+.box{border-color:#55534f}
+.drop{border-color:#55534f}
+.poll button{background:#e6e4df;border-color:#55534f;color:#141413}
+.poll button i{background:#a9a7a2}
+.poll button[aria-pressed=true]{border-color:#141413;border-width:2px}
+.shop{border-top-color:#a9a7a2}.shop .lg{border-color:#55534f;color:#55534f}
+.ribbon{background:#141413;color:#e6e4df}
+.toast{background:#141413;color:#e6e4df}
+.zine{background:transparent}
+[data-v=noticias] .btn.red,[data-v=comunidad] .btn.red,[data-v=tiendas] .btn.red,[data-v=rituales] .btn.red,#nickS .btn.red{background:#141413;border-color:#141413;color:#e6e4df}
+[data-v=noticias] .chk input,[data-v=comunidad] .chk input,[data-v=tiendas] .chk input{accent-color:#141413}
 </style>
 </head>
 <body>
