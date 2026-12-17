@@ -516,11 +516,13 @@ function closeSheets(){for(const s of document.querySelectorAll('.sheet'))s.clas
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('sheet'))closeSheets()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 
+let BLQ=new Set((()=>{try{return JSON.parse(localStorage.getItem('fr-bloq')||'[]')}catch(e){return[]}})());
+function modBtns(ref,x){return (x.uid&&x.uid!==me&&!isOwner)?` <button class="del" type="button" data-rep="${esc(ref)}" data-ru="${esc(x.uid)}">reportar</button> <button class="del" type="button" data-blk="${esc(x.uid)}">ocultar a esta persona</button>`:''}
 function cmBlock(id){return `<div class="cm"><h3>Comentarios</h3><div id="cmList"></div><form class="f" id="fCm" style="padding:8px 0 0"><textarea id="cmTxt" maxlength="500" placeholder="${db?'Escribe algo . . .':'Los comentarios llegan muy pronto'}" aria-label="Comentario"></textarea><button class="btn red" type="submit">Comentar</button><p class="hint dimp" id="cmHint"></p></form></div>`}
 function renderCm(){
   if(!openItem||!$('#cmList'))return;
-  const L=S.com.filter(x=>x.item===openItem).sort((a,b)=>a.t-b.t);
-  $('#cmList').innerHTML=L.length?L.map(x=>`<div class="cmi"><b>${esc(x.nick||'Anónimo')}</b><small>${ago(x.t)}</small>${(x.uid===me||isOwner)?` <button class="del" type="button" data-del="comentarios/${esc(x._id)}">borrar</button>`:''}<p>${esc(x.txt)}</p></div>`).join(''):'<p class="hint dimp">Nadie ha comentado todavía. Rompe el hielo.</p>';
+  const L=S.com.filter(x=>x.item===openItem&&!BLQ.has(x.uid)).sort((a,b)=>a.t-b.t);
+  $('#cmList').innerHTML=L.length?L.map(x=>`<div class="cmi"><b>${esc(x.nick||'Anónimo')}</b><small>${ago(x.t)}</small>${(x.uid===me||isOwner)?` <button class="del" type="button" data-del="comentarios/${esc(x._id)}">borrar</button>`:''}${modBtns('comentarios/'+x._id,x)}<p>${esc(x.txt)}</p></div>`).join(''):'<p class="hint dimp">Nadie ha comentado todavía. Rompe el hielo.</p>';
 }
 function ago(t){const s=(Date.now()-t)/1000;if(s<60)return'recién';if(s<3600)return`hace ${Math.floor(s/60)} min`;if(s<86400)return`hace ${Math.floor(s/3600)} h`;const d=new Date(t);return`${d.getDate()} ${MES[d.getMonth()].slice(0,3)}`}
 
@@ -704,10 +706,10 @@ $('#fPost').addEventListener('submit',async e=>{
   $('#pSend').disabled=false;
 });
 function renderFeed(){
-  const L=S.posts.slice().sort((a,b)=>b.t-a.t);
+  const L=S.posts.filter(x=>!BLQ.has(x.uid)).sort((a,b)=>b.t-a.t);
   $('#pCount').textContent=L.length?`${L.length} historias`:'';
   $('#feed').innerHTML=L.length?L.map(p=>{const c=byId[p.conc];const nl=S.likes.filter(l=>l.post===p._id).length;const mine=S.likes.some(l=>l.post===p._id&&l.uid===me);
-    return `<article class="post">${p.foto?`<img src="${esc(blob(p.foto))}" alt="Foto de ${esc(p.nick)}" loading="lazy">`:''}<div class="pb"><div class="who"><b>${esc(p.nick||'Anónimo')}</b> · ${ago(p.t)}${c?` · ${esc(c.b)}`:''}</div>${p.txt?`<p>${esc(p.txt)}</p>`:''}<div class="acts"><button type="button" data-like="${esc(p._id)}" aria-pressed="${mine}">\u{1F918} ${nl}</button>${c?`<button type="button" data-c="${c.id}">Ver tocata</button>`:''}${(p.uid===me||isOwner)?`<button type="button" data-del="historias/${esc(p._id)}">Borrar</button>`:''}</div></div></article>`}).join('')
+    return `<article class="post">${p.foto?`<img src="${esc(blob(p.foto))}" alt="Foto de ${esc(p.nick)}" loading="lazy">`:''}<div class="pb"><div class="who"><b>${esc(p.nick||'Anónimo')}</b> · ${ago(p.t)}${c?` · ${esc(c.b)}`:''}</div>${p.txt?`<p>${esc(p.txt)}</p>`:''}<div class="acts"><button type="button" data-like="${esc(p._id)}" aria-pressed="${mine}">\u{1F918} ${nl}</button>${c?`<button type="button" data-c="${c.id}">Ver tocata</button>`:''}${(p.uid===me||isOwner)?`<button type="button" data-del="historias/${esc(p._id)}">Borrar</button>`:''}</div>${modBtns('historias/'+p._id,p)?`<div class="acts" style="margin-top:4px">${modBtns('historias/'+p._id,p)}</div>`:''}</div></article>`}).join('')
   :`<p class="empty">${db?'Todavía no hay historias. Sé el primero en subir la tuya.':'Muy pronto vas a poder subir tus fotos y contar cómo estuvo la tocata.'}</p>`;
 }
 $('#feed').addEventListener('click',async e=>{
@@ -728,6 +730,18 @@ $('#fCon').addEventListener('submit',async e=>{e.preventDefault();if(!db){$('#cH
   try{await db.doc('concurso/'+me).set({resp:$('#cAns').value.trim().slice(0,80),nick:pubNick(),t:Date.now()});$('#cHint').textContent='Quedaste participando (prueba). Puedes cambiar tu respuesta cuando quieras.'}catch(err){$('#cHint').textContent='No se pudo: '+(err.message||err)}});
 
 
+/* reportar y ocultar */
+document.addEventListener('click',async e=>{
+  const r=e.target.closest('[data-rep]');
+  if(r){e.preventDefault();e.stopPropagation();if(!db){toast('Para reportar tienes que abrir la app con conexión');return}
+    const ref=r.dataset.rep;const [col,id]=ref.split('/');const src=(col==='comentarios'?S.com:S.posts).find(x=>x._id===id)||{};
+    try{await db.doc('opiniones/'+rawMe+'-r'+Date.now()).set({tipo:'reporte',ref,quien:r.dataset.ru||'',nickR:src.nick||'',txt:String(src.txt||'').slice(0,300),foto:src.foto||'',nick:nick||'',t:Date.now()});r.textContent='reportado';r.disabled=true;toast('Gracias. Frozen Rites lo va a revisar.')}catch(err){toast('No se pudo reportar')}
+    return}
+  const b=e.target.closest('[data-blk]');
+  if(b){e.preventDefault();e.stopPropagation();BLQ.add(b.dataset.blk);try{localStorage.setItem('fr-bloq',JSON.stringify([...BLQ]))}catch(e){}
+    renderCm();renderFeed();toast('Listo. Ya no verás lo que publique esa persona en este teléfono.')}
+},true);
+
 /* aliados y opiniones */
 let aliI=0;
 function renderAli(){
@@ -746,13 +760,14 @@ $('#fOp').addEventListener('submit',async e=>{e.preventDefault();const h=$('#oHi
 async function renderOwn(){
   const el=$('#ownPanel');if(!isOwner){el.innerHTML='';return}
   let ops=[];try{const q=await db.collection('opiniones').get();ops=q.docs.map(x=>x.data()).sort((a,b)=>b.t-a.t)}catch(e){}
-  el.innerHTML=`<div class="box" style="border-color:#7d0b10"><span class="ribbon">Solo tú ves esto</span><h3>Opiniones (${ops.length})</h3>${ops.length?ops.map(o=>`<div class="lug"><b>${esc(o.nick||'Sin apodo')}</b> <small style="color:var(--dim)">${ago(o.t)}</small><p><b>Buscó:</b> ${esc(o.p1||'-')}</p><p><b>Le faltó:</b> ${esc(o.p2||'-')}</p><p><b>¿La tendría?</b> ${esc(o.p3||'-')}</p></div>`).join(''):'<p class="hint">Todavía no llegan.</p>'}
+  const reps=ops.filter(o=>o.tipo==='reporte');ops=ops.filter(o=>o.tipo!=='reporte');
+  el.innerHTML=`<div class="box" style="border-color:#7d0b10"><span class="ribbon">Solo tú ves esto</span><h3>Reportes (${reps.length})</h3>${reps.length?reps.map(o=>`<div class="lug"><b>${esc(o.nickR||'Anónimo')}</b> <small style="color:var(--dim)">${ago(o.t)} · ${esc(o.ref)}</small><p>${esc(o.txt||'(sin texto)')}</p>${o.foto?'<p>Tiene foto</p>':''}<button class="del" type="button" data-del="${esc(o.ref)}">borrar ese contenido</button></div>`).join(''):'<p class="hint">Nadie ha reportado nada.</p>'}</div><div class="box" style="border-color:#7d0b10"><span class="ribbon">Solo tú ves esto</span><h3>Opiniones (${ops.length})</h3>${ops.length?ops.map(o=>`<div class="lug"><b>${esc(o.nick||'Sin apodo')}</b> <small style="color:var(--dim)">${ago(o.t)}</small><p><b>Buscó:</b> ${esc(o.p1||'-')}</p><p><b>Le faltó:</b> ${esc(o.p2||'-')}</p><p><b>¿La tendría?</b> ${esc(o.p3||'-')}</p></div>`).join(''):'<p class="hint">Todavía no llegan.</p>'}
   <button class="btn sm" type="button" id="opRef" style="margin-top:8px">Actualizar</button></div>
   <div class="box" style="border-color:#7d0b10"><span class="ribbon">Solo tú ves esto</span><h3>Aliados en la agenda</h3><p class="hint" style="margin:6px 0">Aparecen bajo la próxima tocata y van rotando.</p>
   ${S.aliados.map(a=>`<div class="lug"><b>${esc(a.nom)}</b><p>${esc(a.txt||'')}</p><button class="del" type="button" data-adel="${esc(a._id)}">quitar</button></div>`).join('')}
   <form class="f" id="fAli" style="padding:8px 0 0"><input id="aNom" maxlength="50" placeholder="Nombre (bar, tienda, productora)" required aria-label="Nombre"><input id="aTxt" maxlength="90" placeholder="Frase corta: ej. 2x1 en schop mostrando la app" aria-label="Frase"><input id="aLink" maxlength="200" placeholder="Link https://..." aria-label="Link"><button class="btn red" type="submit">Agregar aliado</button></form></div>`;
 }
-$('#ownPanel').addEventListener('click',e=>{if(e.target.id==='opRef')renderOwn();const d=e.target.closest('[data-adel]');if(d)delDoc('aliados/'+d.dataset.adel)});
+$('#ownPanel').addEventListener('click',e=>{if(e.target.id==='opRef')renderOwn();const dd=e.target.closest('[data-del]');if(dd){delDoc(dd.dataset.del);setTimeout(renderOwn,1500)}const d=e.target.closest('[data-adel]');if(d)delDoc('aliados/'+d.dataset.adel)});
 $('#ownPanel').addEventListener('submit',async e=>{if(e.target.id!=='fAli')return;e.preventDefault();
   try{await add('aliados',{nom:$('#aNom').value.trim().slice(0,50),txt:$('#aTxt').value.trim().slice(0,90),link:$('#aLink').value.trim().slice(0,200),t:Date.now()});toast('Aliado agregado')}catch(err){toast('No se pudo agregar')}});
 
