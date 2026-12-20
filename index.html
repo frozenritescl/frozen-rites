@@ -313,6 +313,7 @@ html.oscuro .paper .blk{border-color:#3d3c39}
 .ish{display:none;vertical-align:-3px}@media (max-width:430px){.ish{display:inline}}
 #bTema{min-width:40px;padding:0 9px;font-size:17px;line-height:1}
 html .lug.pri{border-top-color:var(--red)}
+a.wl{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:600}
 </style>
 </head>
 <body>
@@ -477,6 +478,9 @@ const DATA={"cs": [{"id": "c0", "f": "2027-01-08", "b": "Necrosis · The Search 
 const $=s=>document.querySelector(s);
 const blob=id=>window.frBlob?window.frBlob(id):'/_blob/'+encodeURIComponent(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WEB='https://frozenrites.cl';
+/* escape, then turn every mention of the website into a link that opens in the browser */
+const lw=(t,path='')=>esc(t).replace(/(^|[^\w\/.@-])((?:https?:\/\/)?(?:www\.)?frozenrites\.cl)((?:\/[\w\-\/]*)?)/gi,(m,a,b,c)=>`${a}<a class="wl" href="${WEB}${c||path}" target="_blank" rel="noopener">${b}${c}</a>`);
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIA=['dom','lun','mar','mié','jue','vie','sáb'];
 const PC='Por confirmar';
@@ -592,7 +596,7 @@ function cmBlock(id){return `<div class="cm"><h3>Comentarios</h3><div id="cmList
 function renderCm(){
   if(!openItem||!$('#cmList'))return;
   const L=S.com.filter(x=>x.item===openItem&&!BLQ.has(x.uid)).sort((a,b)=>a.t-b.t);
-  $('#cmList').innerHTML=L.length?L.map(x=>`<div class="cmi"><b>${esc(x.nick||'Anónimo')}</b><small>${ago(x.t)}</small>${(x.uid===me||isOwner)?` <button class="del" type="button" data-del="comentarios/${esc(x._id)}">borrar</button>`:''}${modBtns('comentarios/'+x._id,x)}<p>${esc(x.txt)}</p></div>`).join(''):'<p class="hint dimp">Nadie ha comentado todavía. Rompe el hielo.</p>';
+  $('#cmList').innerHTML=L.length?L.map(x=>`<div class="cmi"><b>${esc(x.nick||'Anónimo')}</b><small>${ago(x.t)}</small>${(x.uid===me||isOwner)?` <button class="del" type="button" data-del="comentarios/${esc(x._id)}">borrar</button>`:''}${modBtns('comentarios/'+x._id,x)}<p>${lw(x.txt)}</p></div>`).join(''):'<p class="hint dimp">Nadie ha comentado todavía. Rompe el hielo.</p>';
 }
 function ago(t){const s=(Date.now()-t)/1000;if(s<60)return'recién';if(s<3600)return`hace ${Math.floor(s/60)} min`;if(s<86400)return`hace ${Math.floor(s/3600)} h`;const d=new Date(t);return`${d.getDate()} ${MES[d.getMonth()].slice(0,3)}`}
 
@@ -685,7 +689,7 @@ function openR(id){
   sheet(`<div class="grab"><span class="gt" style="font-size:22px">Ritual ${r.r}</span><button class="x-close" type="button" data-close aria-label="Cerrar">×</button></div>
   <div class="rdet"><img class="cov" src="${esc(r.img)}" alt="Portada de ${esc(r.d)} de ${esc(r.b)}"><h2>${esc(r.b)}</h2><p class="al">${esc(r.d)}${r.a?` (${esc(r.a)})`:''}</p>
   <dl class="kv">${(r.fi||[]).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-  ${r.t?`<div class="tx">${esc(r.t)}</div>`:''}${/^https:\/\/www\.instagram\.com\//.test(r.ig||'')?`<p style="margin:10px 0"><a class="btn sm" href="${esc(r.ig)}">Ver en Instagram</a></p>`:''}
+  ${r.t?`<div class="tx">${lw(r.t,'/rituales/'+String(r.r).toLowerCase())}</div>`:''}<p style="margin:10px 0"><a class="btn sm" href="${WEB}/rituales/${esc(String(r.r).toLowerCase())}" target="_blank" rel="noopener">Leer la reseña completa en frozenrites.cl</a></p>${/^https:\/\/www\.instagram\.com\//.test(r.ig||'')?`<p style="margin:10px 0"><a class="btn sm" href="${esc(r.ig)}">Ver en Instagram</a></p>`:''}
   <div class="blk" style="border-color:#888"><h4>Escúchalo</h4><div class="row"><a class="btn sm" href="https://www.youtube.com/results?search_query=${encodeURIComponent(r.b+' '+r.d+' full album')}">YouTube</a><a class="btn sm" href="https://music.youtube.com/search?q=${encodeURIComponent(r.b+' '+r.d)}">YouTube Music</a><a class="btn sm" href="https://open.spotify.com/search/${encodeURIComponent(r.b+' '+r.d)}">Spotify</a></div></div>
   <div class="blk" style="border-color:#888"><h4>Consíguelo</h4><p class="hint dimp" style="margin:0 0 8px">Vinilo, CD o cassette. Discogs es lo más completo y envía a Chile.</p><div class="row"><a class="btn sm" href="https://www.discogs.com/search/?type=all&q=${encodeURIComponent(r.b+' '+r.d)}">Discogs</a><a class="btn sm" href="https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(r.b+' '+r.d)}">eBay</a><a class="btn sm" href="https://www.amazon.com/s?k=${encodeURIComponent(r.b+' '+r.d)}">Amazon</a></div></div>
   ${cmBlock(id)}</div>`,true);
@@ -790,7 +794,7 @@ function renderFeed(){
   const L=S.posts.filter(x=>!BLQ.has(x.uid)).sort((a,b)=>b.t-a.t);
   $('#pCount').textContent=L.length?`${L.length} historias`:'';
   $('#feed').innerHTML=L.length?L.map(p=>{const c=byId[p.conc];const nl=S.likes.filter(l=>l.post===p._id).length;const mine=S.likes.some(l=>l.post===p._id&&l.uid===me);
-    return `<article class="post">${p.foto?`<img src="${esc(blob(p.foto))}" alt="Foto de ${esc(p.nick)}" loading="lazy">`:''}<div class="pb"><div class="who"><b>${esc(p.nick||'Anónimo')}</b> · ${ago(p.t)}${c?` · ${esc(c.b)}`:''}</div>${p.txt?`<p>${esc(p.txt)}</p>`:''}<div class="acts"><button type="button" data-like="${esc(p._id)}" aria-pressed="${mine}">\u{1F918} ${nl}</button>${c?`<button type="button" data-c="${c.id}">Ver tocata</button>`:''}${(p.uid===me||isOwner)?`<button type="button" data-del="historias/${esc(p._id)}">Borrar</button>`:''}</div>${modBtns('historias/'+p._id,p)?`<div class="acts" style="margin-top:4px">${modBtns('historias/'+p._id,p)}</div>`:''}</div></article>`}).join('')
+    return `<article class="post">${p.foto?`<img src="${esc(blob(p.foto))}" alt="Foto de ${esc(p.nick)}" loading="lazy">`:''}<div class="pb"><div class="who"><b>${esc(p.nick||'Anónimo')}</b> · ${ago(p.t)}${c?` · ${esc(c.b)}`:''}</div>${p.txt?`<p>${lw(p.txt)}</p>`:''}<div class="acts"><button type="button" data-like="${esc(p._id)}" aria-pressed="${mine}">\u{1F918} ${nl}</button>${c?`<button type="button" data-c="${c.id}">Ver tocata</button>`:''}${(p.uid===me||isOwner)?`<button type="button" data-del="historias/${esc(p._id)}">Borrar</button>`:''}</div>${modBtns('historias/'+p._id,p)?`<div class="acts" style="margin-top:4px">${modBtns('historias/'+p._id,p)}</div>`:''}</div></article>`}).join('')
   :`<p class="empty">${db?'Todavía no hay historias. Sé el primero en subir la tuya.':'Muy pronto vas a poder subir tus fotos y contar cómo estuvo la tocata.'}</p>`;
 }
 $('#feed').addEventListener('click',async e=>{
@@ -877,7 +881,7 @@ $('#bShare').addEventListener('click',shareApp);$('#bShareTop').addEventListener
 function renderNews(){
   const L=S.noticias.slice().sort((a,b)=>b.t-a.t);
   $('#nCount').textContent=L.length?`${L.length}`:'';
-  $('#news').innerHTML=L.length?L.map(n=>`<article class="nw"><small>${ago(n.t)}${n.fuente?' · '+esc(n.fuente):''}</small><h3>${esc(n.tit)}</h3>${n.txt?`<p>${esc(n.txt)}</p>`:''}<div class="row" style="margin-top:8px">${/^https:\/\//.test(n.link||'')?`<a class="btn sm" href="${esc(n.link)}">Leer la fuente</a>`:''}${isOwner?`<button class="del" type="button" data-del="noticias/${esc(n._id)}">borrar</button>`:''}</div></article>`).join('')
+  $('#news').innerHTML=L.length?L.map(n=>`<article class="nw"><small>${ago(n.t)}${n.fuente?' · '+esc(n.fuente):''}</small><h3>${esc(n.tit)}</h3>${n.txt?`<p>${lw(n.txt)}</p>`:''}<div class="row" style="margin-top:8px">${/^https:\/\//.test(n.link||'')?`<a class="btn sm" href="${esc(n.link)}">Leer la fuente</a>`:''}${isOwner?`<button class="del" type="button" data-del="noticias/${esc(n._id)}">borrar</button>`:''}</div></article>`).join('')
   :`<p class="empty">${db?'Todavía no hay noticias.':'Las noticias llegan muy pronto.'}</p>`;
 }
 $('#news').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d)delDoc(d.dataset.del)});
