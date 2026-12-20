@@ -124,7 +124,18 @@
           const appKey = Uint8Array.from(raw, c => c.charCodeAt(0));
           const reg = await navigator.serviceWorker.ready;
           let s = await reg.pushManager.getSubscription();
-          if (!s) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey });
+          if (!s) {
+            try { s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey }); }
+            catch (e) {
+              // Retry once: a stale registration in the phone's push service often causes "push service error".
+              await new Promise(r => setTimeout(r, 1500));
+              try { s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey }); }
+              catch (e2) {
+                if (/push service/i.test(e2.message || '')) throw new Error('el servicio de avisos de Google no respondió en este teléfono. Revisa que Google Play Services y Chrome estén actualizados, y que Chrome pueda funcionar en segundo plano.');
+                throw e2;
+              }
+            }
+          }
           const { error } = await sb.from('push_subs').upsert({ endpoint: s.endpoint, sub: s.toJSON(), temas, uid }, { onConflict: 'endpoint' });
           if (error) throw error;
         },
