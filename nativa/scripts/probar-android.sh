@@ -10,15 +10,16 @@ adb install ../android/app/build/outputs/apk/debug/app-debug.apk
 adb shell dumpsys package $ID | grep -m1 versionCode
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell dumpsys package $ID | grep -m1 'versionCode=100 '
-adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $ID | tail -1 | tee /dev/stderr | grep -q "$ID/.LauncherActivity"
+tiene() { echo "$1"; [[ "$1" == *"$2"* ]] || { echo "FALLA: no aparece $2"; exit 1; }; }
+tiene "$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $ID)" "$ID/.LauncherActivity"
 adb logcat -c
 adb shell am start -W -n $ID/.LauncherActivity
 sleep 25
 adb exec-out screencap -p > /tmp/agenda.png; foto android-agenda /tmp/agenda.png
 adb shell pidof $ID
-adb shell am start -W -a android.intent.action.VIEW -d 'cl.frozenrites.app://login?code=prueba' | tee /dev/stderr | grep -q "$ID/.MainActivity"
+tiene "$(adb shell am start -W -a android.intent.action.VIEW -d 'cl.frozenrites.app://login?code=prueba')" "$ID/.MainActivity"
 sleep 2
 adb shell pidof $ID
 adb shell uiautomator dump /sdcard/v.xml >/dev/null && adb shell cat /sdcard/v.xml | grep -qi 'frozen rites'
 adb logcat -d | grep -E 'Capacitor/Console|FATAL|AndroidRuntime' | tail -30 || true
-! adb logcat -d | grep -q 'FATAL EXCEPTION.*'
+if adb logcat -d -s AndroidRuntime | grep -q "Process: $ID"; then echo 'FALLA: la app se cerró sola'; exit 1; fi
