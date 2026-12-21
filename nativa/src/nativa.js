@@ -36,7 +36,7 @@
   }
 
   /* ---------- reminders ---------- */
-  // Keyed by date and band: the ids in the agenda are positions and change when a concert is added.
+  // Keyed by date and band, so a reminder follows the concert whatever id the agenda gives it.
   const clave = c => c.f + '|' + c.b;
   function numero(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h % 1000000000) * 2; }
   function avisosDe(c, ahora) {
