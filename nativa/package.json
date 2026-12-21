@@ -1,0 +1,30 @@
+{
+  "name": "frozen-rites-nativa",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Frozen Rites para iPhone y Android, con la misma app web adentro.",
+  "scripts": {
+    "web": "node scripts/armar-www.mjs",
+    "sync": "npm run web && cap sync",
+    "ios": "npm run sync && cap open ios",
+    "android": "npm run sync && cap open android",
+    "test": "npm run web && node --test pruebas/*.test.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/browser": "^8.0.6",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/filesystem": "^8.1.7",
+    "@capacitor/ios": "^8.7.1",
+    "@capacitor/local-notifications": "^8.3.2",
+    "@capacitor/share": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "@fontsource/courier-prime": "^5.3.1",
+    "@fontsource/pirata-one": "^5.3.1",
+    "@fontsource/special-elite": "^5.3.1",
+    "@fontsource/unifrakturmaguntia": "^5.3.1"
+  }
+}

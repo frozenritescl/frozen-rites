@@ -1,0 +1,10 @@
+{
+  "appId": "cl.frozenrites.app",
+  "appName": "Frozen Rites",
+  "webDir": "www",
+  "backgroundColor": "#141413",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover", "style": "DARK" },
+    "LocalNotifications": { "smallIcon": "ic_notification_icon", "iconColor": "#141413" }
+  }
+}
