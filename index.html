@@ -932,7 +932,7 @@ $('#nAdm').addEventListener('submit',async e=>{e.preventDefault();
 });
 /* avisos */
 async function renderAv(){
-  if(window.frNativa){window.frNativa.avisos($('#avBox'));return}
+  if(window.frNativa&&!webAuth?.push?.supported()){window.frNativa.avisos($('#avBox'));return}
   const P=webAuth?.push;const box=$('#avBox');if(!P||!P.supported()){box.hidden=!!(P===undefined);if(P&&!P.supported()){box.hidden=false;$('#avOn').hidden=true;$('#avHint').textContent=/iPhone|iPad/.test(navigator.userAgent)?'En iPhone, primero agrega la app a tu inicio (Compartir → Agregar a inicio) y ábrela desde ahí.':'Tu navegador no permite avisos.'}return}
   box.hidden=false;let cur=null;try{cur=await P.current()}catch(e){}
   if(cur){for(const c of $('#avTemas').querySelectorAll('input'))c.checked=cur.includes(c.value);$('#avOn').textContent='Guardar preferencias';$('#avOff').hidden=false;$('#avHint').textContent='Avisos activados.'}

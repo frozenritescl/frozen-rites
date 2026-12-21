@@ -3,10 +3,11 @@
 (function () {
   const cap = window.Capacitor;
   const P = n => cap.registerPlugin(n);
-  const App = P('App'), Browser = P('Browser'), Share = P('Share'), Filesystem = P('Filesystem'), Avisos = P('LocalNotifications');
+  const App = P('App'), Browser = P('Browser'), Share = P('Share'), Filesystem = P('Filesystem'), Avisos = P('LocalNotifications'), Push = P('PushNotifications');
   const WEB = 'https://frozenritescl.github.io/frozen-rites/';
   const VOLVER = 'cl.frozenrites.app://login';
   const BUILD = document.querySelector('meta[name="fr-build"]').content;
+  const HAY_PUSH = document.querySelector('meta[name="fr-avisos"]').content === cap.getPlatform();
   const leer = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -97,11 +98,68 @@
   // Right after opening, it is the late echo of the page that was open before.
   Browser.addListener('browserFinished', () => { if (Date.now() - desde < 3000) return; const f = espera; setTimeout(() => { if (f && espera === f) terminar({}); }, 1500); });
 
+  /* ---------- notices sent by Frozen Rites ----------
+     Same table as the website (push_subs): the row's address is 'fcm:' plus the phone's token. */
+  let conToken = null;
+  if (HAY_PUSH) {
+    Push.addListener('registration', ({ value }) => conToken && conToken.ok(value));
+    Push.addListener('registrationError', ({ error }) => conToken && conToken.mal(new Error(error || 'el servicio de avisos no respondió')));
+    Push.addListener('pushNotificationActionPerformed', ({ notification }) => {
+      const url = (notification.data && notification.data.url) || '';
+      location.hash = url.startsWith(WEB) && new URL(url).hash || '#agenda';
+    });
+  }
+  function token() {
+    return new Promise((ok, mal) => {
+      const t = setTimeout(() => mal(new Error('el servicio de avisos no respondió. Revisa tu conexión.')), 20000);
+      conToken = { ok: v => { clearTimeout(t); ok(v); }, mal: e => { clearTimeout(t); mal(e); } };
+      Push.register().catch(conToken.mal);
+    });
+  }
+  function push(sb, uid) {
+    if (!HAY_PUSH) return { supported: () => false };
+    async function guardarToken(temas) {
+      const fila = async () => {
+        const v = await token();
+        const { error } = await sb.from('push_subs').upsert(
+          { endpoint: 'fcm:' + v, sub: { fcm: v, plataforma: cap.getPlatform() }, temas, uid }, { onConflict: 'endpoint' });
+        return [v, error];
+      };
+      let [v, error] = await fila();
+      // The token still belongs to the account used before on this phone: drop it and ask for a new one.
+      if (error) { await Push.unregister(); [v, error] = await fila(); }
+      if (error) throw error;
+      guardar('fr-push', { temas, token: v });
+    }
+    const permiso = async () => (await Push.checkPermissions()).receive === 'granted';
+    // Tokens change over time, and so does the account: refresh the row on every start.
+    (async () => { const p = leer('fr-push'); if (p && await permiso()) await guardarToken(p.temas); })().catch(() => {});
+    return {
+      supported: () => true,
+      async current() { const p = leer('fr-push'); return p && await permiso() ? p.temas : null; },
+      async enable(temas) {
+        if ((await Push.requestPermissions()).receive !== 'granted') throw new Error('los avisos están apagados. Actívalos en los ajustes del teléfono.');
+        await Push.createChannel({ id: 'avisos', name: 'Conciertos y noticias', importance: 4 });
+        await guardarToken(temas);
+      },
+      async disable() {
+        const p = leer('fr-push');
+        if (p) await sb.from('push_subs').delete().eq('endpoint', 'fcm:' + p.token);
+        await olvidar();
+      }
+    };
+  }
+  async function olvidar() {
+    if (!HAY_PUSH || !leer('fr-push')) return;
+    localStorage.removeItem('fr-push');
+    await Push.unregister().catch(() => {});
+  }
+
   /* ---------- what the web app calls ---------- */
   let ficha = null;
   const boton = on => on ? 'Recordatorio puesto ✓' : 'Recuérdame';
   window.frNativa = {
-    plataforma: cap.getPlatform(), web: WEB, volver: VOLVER, login,
+    plataforma: cap.getPlatform(), web: WEB, volver: VOLVER, login, push, olvidar,
     recordatorio(c) {
       ficha = c;
       const on = guardados().includes(clave(c));

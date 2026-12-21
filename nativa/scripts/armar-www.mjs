@@ -1,6 +1,6 @@
 // Copies the web app of this repository into nativa/www, ready to be packed in the iPhone / Android app.
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,7 +19,7 @@ function cambia(que, por) {
   html = html.replace(que, () => por);
 }
 
-const FUENTES = [['Pirata One', 'pirata-one', 400], ['UnifrakturMaguntia', 'unifrakturmaguntia', 400],
+const FUENTES = [['Pirata One', 'pirata-one', 400], ['Germania One', 'germania-one', 400],
   ['Special Elite', 'special-elite', 400], ['Courier Prime', 'courier-prime', 400], ['Courier Prime', 'courier-prime', 700]];
 const css = FUENTES.map(([familia, id, peso]) => {
   const f = `${id}-latin-${peso}-normal.woff2`;
@@ -31,7 +31,13 @@ writeFileSync(join(www, 'fuentes/fuentes.css'), css + '\n');
 const build = createHash('sha256').update(html).digest('hex').slice(0, 12);
 const enlace = html.match(/<link href="https:\/\/fonts\.googleapis\.com\/css2[^>]*>/);
 if (!enlace) throw new Error('index.html cambió: no encontré las fuentes de Google');
-cambia(enlace[0], `<link href="fuentes/fuentes.css" rel="stylesheet">\n<meta name="fr-build" content="${build}">`);
+for (const [, f] of enlace[0].matchAll(/family=([^:&"]+)/g)) {
+  const familia = f.replaceAll('+', ' ');
+  if (!FUENTES.some(([x]) => x === familia)) throw new Error(`Falta empaquetar la letra ${familia}: agregarla en FUENTES`);
+}
+// Without the Firebase file, asking Android for a push token closes the app: the button only appears when it exists.
+const avisos = existsSync(join(nativa, 'android/app/google-services.json'));
+cambia(enlace[0], `<link href="fuentes/fuentes.css" rel="stylesheet">\n<meta name="fr-build" content="${build}">\n<meta name="fr-avisos" content="${avisos ? 'android' : ''}">`);
 cambia('<link rel="preconnect" href="https://fonts.googleapis.com">\n', '');
 html = html.replace('<link rel="manifest" href="manifest.webmanifest">\n', '');
 cambia('</head>', '<link href="nativa.css" rel="stylesheet">\n</head>');
@@ -42,4 +48,4 @@ writeFileSync(join(www, 'index.html'), html);
 for (const f of ['config.js', 'supa.js', 'vendor', 'icon-192.png', 'favicon-48.png', 'favicon.ico']) cpSync(join(web, f), join(www, f), { recursive: true });
 for (const f of ['nativa.js', 'nativa.css']) cpSync(join(nativa, 'src', f), join(www, f));
 cpSync(join(nativa, 'node_modules/@capacitor/core/dist/capacitor.js'), join(www, 'capacitor.js'));
-console.log(`www listo (${build})`);
+console.log(`www listo (${build}), avisos a distancia: ${avisos ? 'sí' : 'no, falta android/app/google-services.json'}`);

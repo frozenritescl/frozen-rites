@@ -8,19 +8,19 @@ const lee = f => readFileSync(new URL(f, raiz), 'utf8');
 const html = lee('www/index.html');
 
 // Loads nativa.js with a pretend phone and returns what it did.
-function telefono({ guardado = {}, permiso = 'granted' } = {}) {
+function telefono({ guardado = {}, permiso = 'granted', avisos = '', plataforma = 'ios', tokens = ['t1', 't2'] } = {}) {
   const llamadas = [], oyentes = {};
   const caja = new Map(Object.entries(guardado).map(([k, v]) => [k, JSON.stringify(v)]));
-  const respuestas = { requestPermissions: { display: permiso }, checkPermissions: { display: permiso } };
+  const respuestas = { requestPermissions: { display: permiso, receive: permiso }, checkPermissions: { display: permiso, receive: permiso } };
   const plugin = nombre => new Proxy({}, {
     get: (_, metodo) => metodo === 'addListener'
       ? (evento, f) => { oyentes[evento] = f; }
-      : async datos => { llamadas.push([`${nombre}.${metodo}`, datos]); return respuestas[metodo] || {}; }
+      : async datos => { llamadas.push([`${nombre}.${metodo}`, datos]); if (metodo === 'register') setTimeout(() => oyentes.registration({ value: tokens.shift() })); return respuestas[metodo] || {}; }
   });
   const ventana = {
-    Capacitor: { registerPlugin: plugin, getPlatform: () => 'ios' },
-    document: { querySelector: () => ({ content: 'abc' }), addEventListener() {}, scripts: [] },
-    localStorage: { getItem: k => caja.get(k) ?? null, setItem: (k, v) => caja.set(k, v) },
+    Capacitor: { registerPlugin: plugin, getPlatform: () => plataforma },
+    document: { querySelector: q => ({ content: q.includes('fr-avisos') ? avisos : 'abc' }), addEventListener() {}, scripts: [] },
+    localStorage: { getItem: k => caja.get(k) ?? null, setItem: (k, v) => caja.set(k, v), removeItem: k => caja.delete(k) }, location: { hash: '' }, clearTimeout,
     navigator: {}, addEventListener() {}, URL, URLSearchParams, DOMException, AbortSignal, setTimeout, console, Date
   };
   ventana.window = ventana;
@@ -95,12 +95,61 @@ test('el inicio de sesión vuelve del navegador con el código, el error o nada'
   assert.equal((await p).error_code, 'identity_already_exists');
 });
 
+// Pretend push_subs: rejects a token that belongs to somebody else, as the real rules do.
+function tabla(ajenos = []) {
+  const filas = new Map();
+  const sb = { from: () => ({
+    upsert: async f => ajenos.includes(f.endpoint) ? { error: new Error('row-level security') } : (filas.set(f.endpoint, f), { error: null }),
+    delete: () => ({ eq: async (_, v) => { filas.delete(v); return {}; } })
+  }) };
+  return { sb, filas };
+}
+
+test('sin el archivo de Firebase nunca le pide avisos a Android, porque la app se cerraría', () => {
+  for (const [plataforma, avisos] of [['android', ''], ['ios', 'android']]) {
+    const t = telefono({ plataforma, avisos, guardado: { 'fr-push': { temas: ['noticias'], token: 'x' } } });
+    assert.equal(t.n.push(tabla().sb, 'u').supported(), false);
+    assert.equal(t.llamadas.filter(([m]) => m.startsWith('Push')).length, 0);
+  }
+  assert.match(html, /<meta name="fr-avisos" content="(android)?">/);
+});
+
+test('activar, cambiar y apagar los avisos que manda Frozen Rites', async () => {
+  const t = telefono({ plataforma: 'android', avisos: 'android' }), { sb, filas } = tabla();
+  const p = t.n.push(sb, 'u1');
+  assert.equal(await p.current(), null);
+  await p.enable(['conciertos']);
+  assert.deepEqual(plano([...filas.values()]), [{ endpoint: 'fcm:t1', sub: { fcm: 't1', plataforma: 'android' }, temas: ['conciertos'], uid: 'u1' }]);
+  assert.deepEqual(plano(await p.current()), ['conciertos']);
+  await p.disable();
+  assert.equal(filas.size, 0); assert.equal(await p.current(), null);
+});
+
+test('si el teléfono cambió de cuenta, pide otra dirección de avisos', async () => {
+  const t = telefono({ plataforma: 'android', avisos: 'android' }), { sb, filas } = tabla(['fcm:t1']);
+  await t.n.push(sb, 'u2').enable(['noticias']);
+  assert.deepEqual([...filas.keys()], ['fcm:t2']);
+});
+
+test('con el permiso negado lo dice y no guarda nada', async () => {
+  const t = telefono({ plataforma: 'android', avisos: 'android', permiso: 'denied' }), { sb, filas } = tabla();
+  await assert.rejects(t.n.push(sb, 'u').enable(['noticias']), /ajustes del teléfono/);
+  assert.equal(filas.size, 0);
+});
+
+test('tocar un aviso abre su sección, y un enlace ajeno abre la agenda', () => {
+  const t = telefono({ plataforma: 'android', avisos: 'android' });
+  const toca = url => { t.oyentes.pushNotificationActionPerformed({ notification: { data: { url } } }); return t.ventana.location.hash; };
+  assert.equal(toca('https://frozenritescl.github.io/frozen-rites/#noticias'), '#noticias');
+  assert.equal(toca('https://otra.cl/#noticias'), '#agenda');
+});
+
 test('en iPhone, Google y Facebook aparecen solo junto a Apple', async () => {
   const cuenta = async (plataforma, apple) => {
     let opciones;
     const w = {
       FR_CONFIG: { supabaseUrl: 'u', supabaseKey: 'k', google: true, facebook: true, apple },
-      frNativa: plataforma && { plataforma, web: 'https://web/', volver: 'cl.frozenrites.app://login' },
+      frNativa: plataforma && { plataforma, web: 'https://web/', volver: 'cl.frozenrites.app://login', push: () => ({ supported: () => false }) },
       supabase: { createClient: (u, k, o) => { opciones = o; return {
         auth: { getSession: async () => ({ data: { session: { user: { id: 'x', is_anonymous: true } } } }) },
         from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) })

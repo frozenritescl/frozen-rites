@@ -128,6 +128,7 @@
         async borrar() {
           const r = await sb.functions.invoke('cuenta', { body: { action: 'borrar' } });
           if (r.error) throw r.error;
+          if (nat) await nat.olvidar();
           await sb.auth.signOut(); location.reload();
         }
       },
@@ -150,7 +151,7 @@
         const { error } = await sb.from('suspendidos').upsert({ uid: quien }, { onConflict: 'uid', ignoreDuplicates: true });
         if (error) throw error;
       },
-      push: {
+      push: Object.assign({
         supported: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
         async current() {
           const reg = await navigator.serviceWorker.ready; const s = await reg.pushManager.getSubscription();
@@ -191,7 +192,7 @@
           const r = await sb.functions.invoke('avisos', { body: { action: 'send', ...d } });
           if (r.error) throw r.error; return r.data;
         }
-      }
+      }, nat && nat.push(sb, uid))
     };
   };
 })();
