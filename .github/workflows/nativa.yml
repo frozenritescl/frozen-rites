@@ -20,7 +20,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Envío de avisos, con un Firebase simulado
-        run: npx --yes deno@2 test --no-lock --allow-all --check ../supabase/pruebas/avisos.test.ts
+        working-directory: .
+        run: npx --yes deno@2 test --no-lock --allow-all --check supabase/pruebas/avisos.test.ts
       - name: Reglas de moderación en una base de datos de prueba
         working-directory: .
         run: |
