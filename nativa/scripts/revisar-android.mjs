@@ -25,8 +25,9 @@ const pendientes = () => evalua(`Capacitor.registerPlugin('LocalNotifications').
 
 assert.equal(await evalua('window.frNativa.plataforma'), 'android');
 assert.ok(await evalua(`document.querySelectorAll('#list .ev').length`) > 0, 'la agenda se ve');
-const altos = await evalua(`[parseFloat(getComputedStyle(document.querySelector('.top')).paddingTop), document.fonts.check('16px "Special Elite"')]`);
-assert.ok(altos[0] > 10, 'la cabecera deja libre la barra del teléfono'); assert.ok(altos[1], 'las letras están en la app');
+const altos = await evalua(`[parseFloat(getComputedStyle(document.querySelector('.top')).paddingTop), document.fonts.check('16px "Special Elite"'), screen.height - innerHeight]`);
+// Chromium 140+ gives the page the full screen and the header adds the padding. Before that, Capacitor shrinks the web view.
+assert.ok(altos[0] > 10 || altos[2] > 20, 'la cabecera deja libre la barra del teléfono'); assert.ok(altos[1], 'las letras están en la app');
 
 await evalua(`document.querySelector('#list .ev').click()`);
 await evalua(`document.querySelector('#natRec').click()`); await espera(2500);
