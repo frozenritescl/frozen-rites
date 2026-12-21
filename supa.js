@@ -75,6 +75,7 @@
         anonimo: !!session.user.is_anonymous,
         email: session.user.email || '',
         google: !!cfg.google,
+        facebook: !!cfg.facebook,
         // Paso 1: manda un correo con código (y enlace). Si la sesión es anónima, la convierte en cuenta y conserva lo publicado.
         async enviar(email) {
           const back = location.origin + location.pathname;
@@ -93,13 +94,15 @@
           if (error) throw error;
           location.reload();
         },
-        async conGoogle() {
+        // Google or Facebook. An anonymous session is linked, so what the person already posted stays theirs.
+        async con(provider) {
           const back = location.origin + location.pathname;
           const r = session.user.is_anonymous
-            ? await sb.auth.linkIdentity({ provider: 'google', options: { redirectTo: back } })
-            : await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back } });
+            ? await sb.auth.linkIdentity({ provider, options: { redirectTo: back } })
+            : await sb.auth.signInWithOAuth({ provider, options: { redirectTo: back } });
           if (r.error) throw r.error;
         },
+        async conGoogle() { return this.con('google'); },
         async borrar() {
           const r = await sb.functions.invoke('cuenta', { body: { action: 'borrar' } });
           if (r.error) throw r.error;
