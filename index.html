@@ -607,8 +607,18 @@ $('#hBtns').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if
 
 /* hoja de detalle */
 let openItem=null;
-function sheet(html,paper){const s=$('#sheet');$('#sIn').innerHTML=html;s.classList.toggle('paper',!!paper);s.classList.add('on');$('#sIn').scrollTop=0;document.body.style.overflow='hidden'}
-function closeSheets(){stopSp();for(const s of document.querySelectorAll('.sheet'))s.classList.remove('on');document.body.style.overflow='';openItem=null}
+function sheet(html,paper){const s=$('#sheet');$('#sIn').innerHTML=html;s.classList.toggle('paper',!!paper);s.classList.add('on');$('#sIn').scrollTop=0;document.body.style.overflow='hidden';syncBack()}
+function closeSheets(){stopSp();for(const s of document.querySelectorAll('.sheet'))s.classList.remove('on');document.body.style.overflow='';openItem=null;syncBack()}
+/* Phone back button: every open sheet owns one history entry (state.hoja = how many are open), so "back" closes the top sheet
+   instead of leaving the app. After opening or closing a sheet, call syncBack() to add or drop the entries. */
+let backPend=false;
+const sheetsOn=()=>document.querySelectorAll('.sheet.on').length,sheetEntries=()=>history.state?.hoja||0;
+function syncBack(){if(backPend)return;const d=sheetsOn()-sheetEntries();
+  if(d>0)history.pushState({hoja:sheetsOn()},'');else if(d<0){backPend=true;history.go(d)}}
+addEventListener('popstate',()=>{if(backPend){backPend=false;syncBack();return}
+  if(sheetsOn()>sheetEntries()){if(sheetEntries()&&$('#nickS').classList.contains('on'))$('#nickS').classList.remove('on');else closeSheets()}
+  else syncBack()});
+syncBack();
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('sheet'))closeSheets()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 
@@ -830,9 +840,9 @@ $('#ctaBox').addEventListener('click',async e=>{const C=webAuth?.cuenta;if(!C)re
   if(id==='ctDel'){const b=e.target;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toca de nuevo para borrar todo';$('#ctH').textContent='Se borran tu cuenta, tus comentarios, fotos, votos y avisos. No se puede deshacer.';return}
     $('#ctH').textContent='Borrando . . .';try{await C.borrar()}catch(err){$('#ctH').textContent='No se pudo: '+(err.message||err)}}});
 
-function openNick(){$('#nick').value=nick;for(const r of document.querySelectorAll('[name=vis]'))r.checked=(r.value==='anon')===anonMode;$('#nkH').textContent='';renderCuenta();$('#nickS').classList.add('on')}
+function openNick(){$('#nick').value=nick;for(const r of document.querySelectorAll('[name=vis]'))r.checked=(r.value==='anon')===anonMode;$('#nkH').textContent='';renderCuenta();$('#nickS').classList.add('on');syncBack()}
 $('#bNick').addEventListener('click',openNick);
-$('#fNick').addEventListener('submit',e=>{e.preventDefault();const n=$('#nick').value.trim().slice(0,30);const an=document.querySelector('[name=vis]:checked').value==='anon';if(!n&&!an){$('#nkH').textContent='Escribe un apodo o elige aparecer como Anónimo.';return}nick=n;anonMode=an;store('fr-nick',nick);store('fr-anon',an?'1':'0');showNick();if(db&&me)db.doc('perfiles/'+me).set({nick,anon:an,t:Date.now()}).catch(()=>{});$('#nickS').classList.remove('on');toast(an?'Vas a aparecer como Anónimo':'Listo, '+nick)});
+$('#fNick').addEventListener('submit',e=>{e.preventDefault();const n=$('#nick').value.trim().slice(0,30);const an=document.querySelector('[name=vis]:checked').value==='anon';if(!n&&!an){$('#nkH').textContent='Escribe un apodo o elige aparecer como Anónimo.';return}nick=n;anonMode=an;store('fr-nick',nick);store('fr-anon',an?'1':'0');showNick();if(db&&me)db.doc('perfiles/'+me).set({nick,anon:an,t:Date.now()}).catch(()=>{});$('#nickS').classList.remove('on');syncBack();toast(an?'Vas a aparecer como Anónimo':'Listo, '+nick)});
 
 /* comunidad */
 $('#pConc').innerHTML='<option value="">¿De qué tocata? (opcional)</option>'+DATA.cs.filter(c=>pd(c.f)<=new Date(today.getTime()+86400000*60)).map(c=>`<option value="${c.id}">${esc(c.b)} · ${fecha(c)}</option>`).join('');
