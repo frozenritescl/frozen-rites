@@ -318,6 +318,8 @@ html.oscuro nav.tabs{border-top:1px solid #2a2927}
 html.oscuro .btn[aria-pressed=true],html.oscuro .post .acts button[aria-pressed=true]{background:#e6e4df;border-color:#e6e4df;color:#141413}
 html.oscuro [data-v=noticias] .btn.red,html.oscuro [data-v=comunidad] .btn.red,html.oscuro [data-v=tiendas] .btn.red,html.oscuro [data-v=rituales] .btn.red,html.oscuro #nickS .btn.red{background:#e6e4df;border-color:#e6e4df;color:#141413}
 html.oscuro .hero .btn[aria-pressed=true]{background:#e6e4df;color:#141413}
+#ctG,html.oscuro #ctG{background:#fff;border:1px solid #747775;color:#1f1f1f;gap:10px;min-height:44px;font-family:Roboto,Arial,sans-serif;font-weight:500}
+#ctG svg{flex:none;pointer-events:none}
 html.oscuro .zine,html.oscuro .rc,html.oscuro .sheet.paper .in,html.oscuro .paper .blk h4{color:#e6e4df}
 html.oscuro .sheet.paper .in{border-top-color:#8f8d89}
 html.oscuro .zine .sh small,html.oscuro .rdet .kv dt{color:#a9a7a2}
@@ -785,6 +787,8 @@ go(location.hash.slice(1)||'agenda');
 /* apodo */
 /* cuenta */
 let ctaMail='',ctaModo='';
+/* official Google "G": keep its colors and the white button (Google branding guidelines) */
+const LOGO_G='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>';
 function renderCuenta(){
   const el=$('#ctaBox');const C=webAuth?.cuenta;
   if(!C){el.innerHTML=window.claude?'':`<p class="hint" style="margin-top:14px">Las cuentas se activan cuando hay conexión con la comunidad.</p>`;return}
@@ -792,7 +796,7 @@ function renderCuenta(){
   el.innerHTML=`<div class="blk"><h4>Crea tu cuenta o entra</h4><p class="hint" style="margin:0 0 8px">Sin contraseña: te mandamos un código al correo. Así guardas lo que publicas y entras desde cualquier teléfono. Tu correo nunca se muestra. Al crear tu cuenta aceptas los <a href="https://frozenritescl.github.io/frozen-rites/terminos.html" target="_blank" rel="noopener">términos</a> y la <a href="https://frozenritescl.github.io/frozen-rites/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>, y confirmas que tienes 18 años o más.</p>
   ${ctaModo?`<form class="f" id="fCod" style="padding:0"><input id="ctCod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código del correo" aria-label="Código" required><button class="btn red" type="submit">Entrar</button><p class="hint" id="ctH">Te mandamos un correo a ${esc(ctaMail)}. Escribe el código o abre el enlace desde este mismo teléfono. <button class="del" type="button" id="ctBack">cambiar correo</button></p></form>`
   :`<form class="f" id="fMail" style="padding:0"><input type="email" id="ctMail" autocomplete="email" placeholder="tu@correo.cl" aria-label="Correo" required><button class="btn red" type="submit">Recibir código</button><p class="hint" id="ctH"></p></form>`}
-  ${C.google||C.facebook?`<div class="row" style="margin-top:8px">${C.google?`<button class="btn sm" type="button" id="ctG">Continuar con Google</button>`:''}${C.facebook?`<button class="btn sm" type="button" id="ctF">Continuar con Facebook</button>`:''}</div>`:''}</div>`;
+  ${C.google||C.facebook?`<div class="row" style="margin-top:8px">${C.google?`<button class="btn sm" type="button" id="ctG">${LOGO_G}Continuar con Google</button>`:''}${C.facebook?`<button class="btn sm" type="button" id="ctF">Continuar con Facebook</button>`:''}</div>`:''}</div>`;
 }
 $('#ctaBox').addEventListener('submit',async e=>{e.preventDefault();const C=webAuth?.cuenta;if(!C)return;const h=()=>$('#ctH');
   if(e.target.id==='fMail'){const m=$('#ctMail').value.trim();h().textContent='Enviando . . .';try{ctaModo=await C.enviar(m);ctaMail=m;renderCuenta()}catch(err){h().textContent=/rate|limit|seconds/i.test(err.message||'')?'Espera un minuto y vuelve a intentar.':'No se pudo: '+(err.message||err)}}
