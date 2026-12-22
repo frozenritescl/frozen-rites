@@ -42,5 +42,11 @@ adb('shell input keyevent 4'); await espera(1000);
 assert.equal(await evalua(`document.querySelectorAll('.sheet.on').length`), 0, 'el botón Atrás cierra la ficha');
 const agenda = await evalua(`fetch(frNativa.web + 'index.html').then(r => r.text()).then(t => frNativa._.extraer(t).cs.length)`);
 assert.ok(agenda > 0); console.log('conciertos leídos de la página publicada:', agenda);
+const token = await evalua(`(async () => {
+  const P = Capacitor.registerPlugin('PushNotifications');
+  const r = new Promise((ok, mal) => { P.addListener('registration', x => ok(x.value)); P.addListener('registrationError', x => mal(new Error(x.error))); setTimeout(() => mal(new Error('Firebase no respondió')), 45000); });
+  await P.register(); return r;
+})()`);
+assert.ok(token.length > 100); console.log('Firebase le dio dirección de avisos a este teléfono');
 console.log('Android: todo bien');
 ws.close();

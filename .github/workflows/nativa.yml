@@ -68,6 +68,27 @@ jobs:
           disable-animations: true
           script: bash nativa/scripts/probar-android.sh
 
+  # The app to try on a real phone, next to the store one. Unsigned: it is signed elsewhere, so no key lives here.
+  instalador:
+    runs-on: ubuntu-latest
+    concurrency: { group: 'nativa-instalador-${{ github.ref }}', cancel-in-progress: true }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: nativa/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: npm ci
+      - run: npm run web && npx cap sync android
+      - name: Compilar
+        working-directory: nativa/android
+        run: ./gradlew --no-daemon assemblePrueba
+      - name: Mostrar el archivo en el registro
+        run: |
+          f=android/app/build/outputs/apk/prueba/app-prueba-unsigned.apk
+          ls -l $f; sha256sum $f
+          echo "APK-INICIO"; base64 -w 3000 $f; echo "APK-FIN"
+
   iphone:
     runs-on: macos-26-intel # The Apple silicon runners had no capacity (21 Dec 2026).
     steps:

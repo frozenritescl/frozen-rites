@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "426805016603",
+    "project_id": "frozen-rites-app",
+    "storage_bucket": "frozen-rites-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:426805016603:android:72d72038dacc241c1960be",
+        "android_client_info": {
+          "package_name": "cl.frozenrites.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZ_i3mqFCUXm0zH407bxecNiCW3IQ7Bck"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:426805016603:android:b1b6f4d2877780251960be",
+        "android_client_info": {
+          "package_name": "cl.frozenrites.app.prueba"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZ_i3mqFCUXm0zH407bxecNiCW3IQ7Bck"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
