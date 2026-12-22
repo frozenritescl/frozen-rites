@@ -24,7 +24,7 @@
         && ['i', 'g', 'r', 'c', 'h', 'p', 't', 'u', 'n'].every(k => typeof c[k] === 'string'));
   }
   function extraer(html) {
-    const m = html.match(/^const DATA=(?:window\.frDatos\|\|)?(\{.*\});\s*$/m);
+    const m = html.match(/^const DATA=(\{.*\});\s*$/m);
     if (!m) return null;
     try { const d = JSON.parse(m[1]); return valido(d) ? d : null; } catch (e) { return null; }
   }

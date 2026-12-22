@@ -38,10 +38,9 @@ test('el paquete no depende de la red para verse ni registra el service worker',
   assert.ok(html.indexOf('nativa.js') < html.indexOf('"supa.js"'));
 });
 
-test('lee la agenda de la página publicada, con el formato de hoy y el nuevo', () => {
+test('lee la agenda de la página publicada', () => {
   const { _ } = telefono();
   assert.ok(_.extraer(html).cs.length > 10);
-  assert.ok(_.extraer(html.replace('const DATA=window.frDatos||', 'const DATA=')).cs.length > 10);
 });
 
 test('una página rota o ajena no reemplaza la agenda', () => {
