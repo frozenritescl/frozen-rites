@@ -40,7 +40,7 @@ En Xcode, la primera vez: App → Signing & Capabilities → elegir el equipo (s
 
 ## Antes de publicar
 
-1. **Supabase:** correr `supabase/moderacion.sql` y agregar `cl.frozenrites.app://login` en Authentication → URL Configuration → Redirect URLs.
+1. **Supabase:** hecho el 22 de diciembre de 2026 (`supabase/moderacion.sql` y la dirección de regreso `cl.frozenrites.app://login`).
 2. **Correo con código:** la plantilla tiene que incluir `{{ .Token }}`. En la app el enlace del correo abre la web, no la app.
 3. **Avisos a distancia en Android:**
    - Hecho: proyecto en Firebase y `android/app/google-services.json`. Ese archivo no es secreto (viaja dentro de la app); la clave de la cuenta de servicio sí lo es y nunca va en el repositorio.

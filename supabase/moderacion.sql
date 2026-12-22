@@ -1,5 +1,5 @@
 -- Frozen Rites: moderación de la comunidad (App Store 1.2 y contenido de usuarios de Google Play).
--- SIN APLICAR en producción. Se pega en Supabase > SQL Editor después de supabase.sql.
+-- Aplicado en producción el 22 de diciembre de 2026. Va después de supabase.sql.
 -- Se puede correr más de una vez. Las reglas nuevas son RESTRICTIVE: se suman a las que ya existen, no las reemplazan.
 
 -- 1. Bloquear a una persona: se guarda en la cuenta y corta en los dos sentidos.
