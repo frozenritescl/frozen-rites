@@ -43,7 +43,8 @@ Deno.serve(async (req) => {
     if (c && ahora - Date.parse(c.visto) < FRESCO) { bandas[b] = c.data; continue; }
     try {
       if (llamadas++) await espera(550); // their limit is about 2 calls per second
-      const data = await pedir(mbid, key);
+      // One retry: they answer 429 now and then when two people open a concert at the same time
+      const data = await pedir(mbid, key).catch(async () => { await espera(1100); return pedir(mbid, key); });
       await sb.from('setlist_cache').upsert({ mbid, data, visto: new Date().toISOString() });
       bandas[b] = data;
     } catch (e) {

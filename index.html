@@ -651,7 +651,7 @@ async function loadSet(c){
   let R;try{const r=await fetch(base+'/functions/v1/setlist?'+B.map(b=>'b='+encodeURIComponent(b)).join('&'));if(!r.ok)return;R=(await r.json()).bandas||{}}catch(e){return}
   const el=$('#setl');if(!el||openItem!==c.id)return;
   const L=B.filter(b=>R[b]);if(!L.length)return;
-  el.innerHTML=`<div class="blk"><h4>Último setlist</h4>${L.map((b,i)=>setHtml(b,R[b],!i)).join('')}<p class="hint dimp" style="margin:8px 0 0">Es lo último que tocaron, no lo que van a tocar acá. Se actualiza solo a medida que avanza la gira. Datos de <a href="https://www.setlist.fm/">setlist.fm</a>, que los arman los propios fans.</p></div>`;
+  el.innerHTML=`<div class="blk"><h4>Último setlist</h4>${L.map((b,i)=>setHtml(b,R[b],!i)).join('')}<p class="hint dimp" style="margin:8px 0 0">Es lo último que tocaron, no lo que van a tocar acá. Se actualiza solo a medida que avanza la gira. Datos de <a href="https://www.setlist.fm/">setlist.fm</a>, que los arman los propios fans y a veces vienen incompletos.</p></div>`;
 }
 function setHtml(b,x,open){
   const f=x.fecha.split('-').reverse().join('/'),donde=[x.lugar,x.ciudad,x.pais].filter(Boolean).join(', ');

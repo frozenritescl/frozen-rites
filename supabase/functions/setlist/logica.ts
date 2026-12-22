@@ -11,10 +11,11 @@ export function iso(d: string): string {
 
 /** Latest show that already happened and has songs loaded. Fans add empty pages for future or recent shows. */
 export function ultimo(resp: any, hoy: string): Setlist | null {
+  const desde = (Number(hoy.slice(0, 4)) - 3) + hoy.slice(4); // older than 3 years says nothing about the tour
   let best: any = null, bf = '';
   for (const s of resp?.setlist || []) {
     const f = iso(s.eventDate);
-    if (!f || f > hoy || f <= bf) continue;
+    if (!f || f > hoy || f < desde || f <= bf) continue;
     const temas = (s.sets?.set || []).flatMap((x: any) => x.song || []);
     if (!temas.some((x: any) => x.name && !x.tape)) continue;
     best = s; bf = f;
