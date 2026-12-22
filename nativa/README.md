@@ -7,7 +7,7 @@ Es la misma app web de este repositorio, empaquetada con [Capacitor 8](https://c
 
 - **Recuérdame:** el teléfono avisa el día antes y tres horas antes del concierto, sin internet. Si cambia la hora, el aviso se corrige al abrir la app.
 - **Agenda sin internet:** la app trae la agenda y las letras adentro. Al abrir lee la página publicada y guarda los conciertos nuevos, sin pasar por la tienda.
-- **Avisos de Frozen Rites en Android:** la app ya está conectada a Firebase (proyecto `frozen-rites-app`). Falta publicar la función que los manda (ver abajo).
+- **Avisos de Frozen Rites en Android:** la app ya está conectada a Firebase (proyecto `frozen-rites-app`). La función que los manda está en línea desde el 22 de diciembre de 2026.
 - Compartir y agregar al calendario con el menú del teléfono, y botón Atrás en Android.
 - Entrar con Google, Facebook o Apple usando el navegador del teléfono. En iPhone, Google y Facebook se muestran solo si Apple está activo (regla 4.8).
 - No muestra el concurso ni las tiendas de ejemplo: Apple rechaza contenido de prueba (reglas 2.1 y 2.2).
@@ -45,8 +45,7 @@ En Xcode, la primera vez: App → Signing & Capabilities → elegir el equipo (s
 3. **Avisos a distancia en Android:**
    - Hecho: proyecto en Firebase y `android/app/google-services.json`. Ese archivo no es secreto (viaja dentro de la app); la clave de la cuenta de servicio sí lo es y nunca va en el repositorio.
    - `./gradlew assemblePrueba` arma "FR Prueba" (`cl.frozenrites.app.prueba`), que se instala al lado de la app de Google Play para probar. Usa la comunidad real.
-   - Guardar la llave de la cuenta de servicio en Supabase → Edge Functions → Secrets, con el nombre `FCM_SERVICE_ACCOUNT`. **Es secreta: nunca va en este repositorio.**
-   - Publicar `../supabase/functions/avisos`, que reemplaza a la función en línea y sigue mandando los avisos del navegador. Usa la misma tabla `push_subs`, sin cambios.
+   - Hecho: `../supabase/functions/avisos` está publicada y manda a los navegadores y a la app nueva. Lee la llave de la cuenta de servicio en Supabase → Edge Functions → Secrets, `FCM_SERVICE_ACCOUNT`. **Es secreta: nunca va en este repositorio.**
    - **No reemplazar la app de Android antes de eso:** los avisos actuales dejan de llegar al actualizar, y cada persona tiene que volver a activarlos.
    - En iPhone faltan: necesitan la cuenta de Apple.
 4. **Subir a la App Store:** desde abril de 2027 pide Xcode 27, que no corre en el Mac de la página. Hay que armar la versión final en los Mac de GitHub. Falta escribir ese paso.
