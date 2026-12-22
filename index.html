@@ -106,7 +106,7 @@ fieldset.vis{border:0;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap
 .blk{margin:6px 16px 14px;padding:12px;border:1px dashed #444}
 .blk h4{margin:0 0 8px;font-family:"Pirata One";font-weight:400;font-size:24px}
 .blk .row .btn{flex:1 1 auto}
-.spb{margin:0 0 8px}.spb .btn{width:100%}.spb iframe{display:block;border:0;border-radius:12px}
+.spb{margin:0 0 8px;height:152px;border-radius:12px;background:#282828;color:#bbb;display:flex;align-items:center;justify-content:center;font-size:14px}.spb iframe{display:block;border:0;border-radius:12px}
 .lug{padding:8px 0;border-top:1px dashed #333}
 .lug b{font-family:"Special Elite";font-weight:400}
 .lug p{margin:2px 0;font-size:14px;color:var(--dim)}
@@ -641,7 +641,7 @@ function openC(id){
   ${extras(c,'musica')}
   <div id="setl"></div>
   ${cmBlock(id)}</div>`);
-  renderCm();renderAfi();renderLug();renderVoyAdm();loadSet(c);
+  startSp();renderCm();renderAfi();renderLug();renderVoyAdm();loadSet(c);
 }
 /* Latest setlist per band, through our "setlist" edge function (official setlist.fm API, key kept on the server).
    Their terms: always show the credit with the link the API returns, never nofollow, keep no long-lived copies. */
@@ -679,26 +679,31 @@ const spId=b=>Object.hasOwn(SPOTIFY,b)?SPOTIFY[b]:'';
 const spOk=()=>!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const sinPar=b=>b.replace(/\s*\([^)]*\)/g,'').trim();
 const invitadas=c=>(c.i||'').split(',').map(x=>sinPar(x).replace(/\s+y más$/,'')).filter(spId);
-const spBtn=b=>spOk()&&spId(b)?`<div class="spb"><button class="btn sm" type="button" data-sp="${esc(b)}" aria-label="Escuchar un adelanto de ${esc(b)}">▶ Escuchar adelanto</button></div>`:'';
-/* Official Spotify player, loaded only after the tap and one at a time. Do not cover, restyle or cut it: their terms forbid it. */
-function stopSp(){for(const f of document.querySelectorAll('.spb iframe')){const d=f.parentNode;d.innerHTML=d.dataset.b}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;const id=spId(b.dataset.sp);if(!id)return;
-  stopSp();const d=b.parentNode;d.dataset.b=d.innerHTML;const f=document.createElement('iframe');
-  f.src='https://open.spotify.com/embed/artist/'+id;f.title='Reproductor de Spotify: '+b.dataset.sp;f.width='100%';f.height='152';
-  f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.loading='lazy';
-  d.replaceChildren(f);f.focus()});
+const spBox=b=>spOk()&&spId(b)?`<div class="spb" data-sp="${esc(b)}">Spotify</div>`:'';
+/* Official Spotify player. Each one loads only when the person scrolls to it, so a concert with many bands stays light
+   and Spotify gets nothing from who does not reach it (privacidad.html says so). Do not cover, restyle or cut it: their terms forbid it. */
+let spObs=null,spTimer=0,spLast=null;
+function loadSp(d){const f=document.createElement('iframe');
+  f.src='https://open.spotify.com/embed/artist/'+spId(d.dataset.sp);f.title='Reproductor de Spotify: '+d.dataset.sp;f.width='100%';f.height='152';
+  f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;d.replaceChildren(f)}
+function startSp(){stopSp();const L=document.querySelectorAll('.spb[data-sp]');if(!L.length)return;
+  spObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&navigator.onLine){spObs.unobserve(e.target);loadSp(e.target)}},{rootMargin:'150px 0px'});
+  for(const d of L)spObs.observe(d);
+  /* a tap inside a player only shows as focus: when it moves to another band, reload the previous one so two never sound together */
+  spTimer=setInterval(()=>{const f=document.activeElement;if(!f||f===spLast||!f.matches('.spb iframe'))return;if(spLast&&spLast.isConnected)loadSp(spLast.parentNode);spLast=f},300)}
+function stopSp(){clearInterval(spTimer);if(spObs)spObs.disconnect();spObs=spLast=null;for(const f of document.querySelectorAll('.spb iframe'))f.remove()}
 function extras(c,part){
   const v=venue(c),ok=v!==PC,place=`${v}, ${c.c}, Chile`;
   const B=bands(c);
   if(part==='musica'){
     const I=invitadas(c).filter(b=>!B.includes(b)),hay=spOk()&&(I.length||B.some(b=>spId(sinPar(b))));
     if(!B.length&&!(hay&&I.length))return '';
-    return `<div class="blk"><h4>Para ir calentando</h4>${B.map(b=>`<p style="margin:6px 0 6px"><b class="gt" style="font-size:20px">${esc(b)}</b></p>${spBtn(sinPar(b))}<div class="row" style="margin-bottom:8px">
+    return `<div class="blk"><h4>Para ir calentando</h4>${B.map(b=>`<p style="margin:6px 0 6px"><b class="gt" style="font-size:20px">${esc(b)}</b></p>${spBox(sinPar(b))}<div class="row" style="margin-bottom:8px">
   <a class="btn sm" href="https://open.spotify.com/search/${encodeURIComponent(b)}">Spotify</a>
   <a class="btn sm" href="https://music.youtube.com/search?q=${encodeURIComponent(b)}">YouTube Music</a>
   <a class="btn sm" href="https://music.apple.com/cl/search?term=${encodeURIComponent(b)}">Apple Music</a>
   <a class="btn sm" href="https://www.deezer.com/search/${encodeURIComponent(b)}">Deezer</a>
-  <a class="btn sm" href="https://www.setlist.fm/search?query=${encodeURIComponent(b)}">Último setlist</a></div>`).join('')}${spOk()?I.map(b=>`<p style="margin:10px 0 6px"><b class="gt" style="font-size:18px">${esc(b)}</b></p>${spBtn(b)}`).join(''):''}${hay?'<p class="hint dimp" style="margin:8px 0 0">El adelanto suena en el reproductor oficial de Spotify, que puede usar cookies. Se carga solo si lo tocas.</p>':''}</div>`;
+  <a class="btn sm" href="https://www.setlist.fm/search?query=${encodeURIComponent(b)}">Último setlist</a></div>`).join('')}${spOk()?I.map(b=>`<p style="margin:10px 0 6px"><b class="gt" style="font-size:18px">${esc(b)}</b></p>${spBox(b)}`).join(''):''}${hay?'<p class="hint dimp" style="margin:8px 0 0">Reproductor oficial de Spotify, que puede usar cookies. Sin tu cuenta de Spotify suenan adelantos cortos.</p>':''}</div>`;
   }
   return `${ok?`<div class="blk"><h4>Cómo llegar</h4><p class="hint" style="margin:0 0 8px">${esc(place)}</p><div class="row">
   <a class="btn sm" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(place)}">Metro y micro</a>
