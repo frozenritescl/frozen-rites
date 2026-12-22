@@ -38,8 +38,11 @@ execSync('adb exec-out screencap -p > /tmp/ficha.png', { shell: '/bin/bash' });
 
 await evalua(`document.querySelector('#natRec').click()`); await espera(1500);
 assert.deepEqual(await pendientes(), [], 'el aviso se puede quitar');
-adb('shell input keyevent 4'); await espera(1000);
-assert.equal(await evalua(`document.querySelectorAll('.sheet.on').length`), 0, 'el botón Atrás cierra la ficha');
+// One press must be enough. A busy emulator can take longer than a second to deliver it.
+adb('shell input keyevent 4');
+const abiertas = () => evalua(`document.querySelectorAll('.sheet.on').length`);
+for (let i = 0; i < 20 && await abiertas(); i++) await espera(500);
+assert.equal(await abiertas(), 0, 'el botón Atrás cierra la ficha');
 const agenda = await evalua(`fetch(frNativa.web + 'index.html').then(r => r.text()).then(t => frNativa._.extraer(t).cs.length)`);
 assert.ok(agenda > 0); console.log('conciertos leídos de la página publicada:', agenda);
 const token = await evalua(`(async () => {
