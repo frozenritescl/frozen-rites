@@ -13,6 +13,10 @@ adb shell dumpsys package $ID | grep -m1 'versionCode=100 '
 tiene() { echo "$1"; [[ "$1" == *"$2"* ]] || { echo "FALLA: no aparece $2"; exit 1; }; }
 tiene "$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $ID)" "$ID/.LauncherActivity"
 adb shell pm grant $ID android.permission.POST_NOTIFICATIONS
+# On a busy emulator Android's own launcher freezes, and its warning covers the app and takes the Back key.
+# Hiding those warnings does not hide ours: the end of this script reads the log for crashes and freezes of the app.
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null || true
 adb logcat -c
 adb shell am start -W -n $ID/.LauncherActivity
 sleep 25
@@ -24,4 +28,5 @@ adb shell pidof $ID
 node scripts/revisar-android.mjs
 foto android-ficha /tmp/ficha.png
 adb logcat -d | grep -E 'Capacitor/Console|FATAL|AndroidRuntime' | tail -30 || true
+if [[ "$(adb logcat -d -s ActivityManager)" == *"ANR in $ID"* ]]; then echo 'FALLA: la app se quedó pegada'; exit 1; fi
 if adb logcat -d -s AndroidRuntime | grep -q "Process: $ID"; then echo 'FALLA: la app se cerró sola'; exit 1; fi
