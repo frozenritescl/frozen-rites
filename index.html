@@ -117,6 +117,7 @@ fieldset.vis{border:0;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap
 .ali small{position:absolute;top:-10px;right:10px;background:var(--ink);color:#000;font-family:"Special Elite";font-size:12px;padding:1px 8px}
 .ali b{display:block;font-family:"Pirata One";font-weight:400;font-size:24px;line-height:1.1}
 .ali span{font-size:14px;color:#cfcdc6}
+.setl{border-top:1px dashed var(--line);padding:4px 0}.setl summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}.setl summary::before{content:"+";font-family:"Special Elite";width:14px}.setl[open] summary::before{content:"–"}.setl summary::-webkit-details-marker{display:none}.setl summary .gt{font-size:20px}.setl small{color:var(--dim)}.setl ol{margin:6px 0 8px;padding-left:30px}.setl li{padding:2px 0;overflow-wrap:anywhere}.setl .cinta{list-style:none;counter-increment:list-item 0}.setT{margin:8px 0 0;font-family:"Special Elite";font-size:14px}
 .calm{flex-basis:100%}.calm summary{list-style:none;cursor:pointer;width:fit-content}.calm summary::-webkit-details-marker{display:none}
 .chk{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid #333;font-family:"Special Elite";font-size:14px}
 .chk input{width:18px;height:18px;accent-color:var(--red)}
@@ -636,9 +637,25 @@ function openC(id){
   ${extras(c,'ir')}
   <div id="afi"></div>
   ${extras(c,'musica')}
+  <div id="setl"></div>
   ${cmBlock(id)}</div>`);
-  renderCm();renderAfi();renderLug();renderVoyAdm();
+  renderCm();renderAfi();renderLug();renderVoyAdm();loadSet(c);
 }
+/* Latest setlist per band, through our "setlist" edge function (official setlist.fm API, key kept on the server).
+   Their terms: always show the credit with the link the API returns, never nofollow, keep no long-lived copies. */
+async function loadSet(c){
+  const base=(window.FR_CONFIG||{}).supabaseUrl,B=[...new Set([...bands(c).map(sinPar),...invitadas(c)])].slice(0,8);
+  if(!base||!B.length)return;
+  let R;try{const r=await fetch(base+'/functions/v1/setlist?'+B.map(b=>'b='+encodeURIComponent(b)).join('&'));if(!r.ok)return;R=(await r.json()).bandas||{}}catch(e){return}
+  const el=$('#setl');if(!el||openItem!==c.id)return;
+  const L=B.filter(b=>R[b]);if(!L.length)return;
+  el.innerHTML=`<div class="blk"><h4>Último setlist</h4>${L.map((b,i)=>setHtml(b,R[b],!i)).join('')}<p class="hint dimp" style="margin:8px 0 0">Es lo último que tocaron, no lo que van a tocar acá. Se actualiza solo a medida que avanza la gira. Datos de <a href="https://www.setlist.fm/">setlist.fm</a>, que los arman los propios fans.</p></div>`;
+}
+function setHtml(b,x,open){
+  const f=x.fecha.split('-').reverse().join('/'),donde=[x.lugar,x.ciudad,x.pais].filter(Boolean).join(', ');
+  const url=/^https:\/\/www\.setlist\.fm\//.test(x.url)?x.url:'https://www.setlist.fm/';
+  let n=1;const ol=k=>{const h=`<ol start="${n}">${k.temas.map(t=>`<li${t.cinta?' class="cinta"':''}>${esc(t.n)}${t.cinta?' <small>(grabación)</small>':''}${t.cover?` <small>(de ${esc(t.cover)})</small>`:''}</li>`).join('')}</ol>`;n+=k.temas.filter(t=>!t.cinta).length;return h};
+  return `<details class="setl"${open?' open':''}><summary><b class="gt">${esc(b)}</b> <small>${esc(f)}</small></summary><p class="hint">${esc(donde)}${x.gira?`<br>Gira: ${esc(x.gira)}`:''}</p>${x.bloques.map(k=>`${k.t?`<p class="setT">${esc(k.t)}</p>`:''}${ol(k)}`).join('')}<p class="hint">Fuente: <a href="${esc(url)}">setlist.fm</a></p></details>`}
 /* admin: who is going */
 let perfC=null,perfT=0;
 async function perfiles(){if(perfC&&Date.now()-perfT<60000)return perfC;perfC={};try{const q=await db.collection('perfiles').get();for(const x of q.docs)perfC[x.id]=x.data()}catch(e){}perfT=Date.now();return perfC}
