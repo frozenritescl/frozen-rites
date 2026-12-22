@@ -4,6 +4,10 @@
   const cfg = window.FR_CONFIG || {};
   if (!cfg.supabaseUrl || !cfg.supabaseKey) { window.frErr = 'Falta config.js'; return; }
   if (!window.supabase) { window.frErr = 'No cargó la librería de Supabase'; return; }
+  // Linking fails when the Google account, or its email, already belongs to someone here.
+  // The answer comes in the address, and the library may clean it, so it is read first.
+  const YA_TIENE_CUENTA = ['identity_already_exists', 'email_exists'];
+  const vuelta = new URLSearchParams((location.hash || '').slice(1) || location.search).get('error_code');
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
   window.frSupabase = sb;
   window.frBlob = id => sb.storage.from('fotos').getPublicUrl(id).data.publicUrl;
@@ -45,6 +49,14 @@
   }
 
   window.frBackend = async function () {
+    const entrar = window.sessionStorage && sessionStorage.getItem('fr-entrar');
+    if (entrar) {
+      sessionStorage.removeItem('fr-entrar');
+      if (YA_TIENE_CUENTA.includes(vuelta)) {
+        const { error } = await sb.auth.signInWithOAuth({ provider: entrar, options: { redirectTo: location.origin + location.pathname } });
+        if (!error) return new Promise(() => {}); // the browser is already leaving for that page
+      }
+    }
     let { data: { session } } = await sb.auth.getSession();
     if (!session) {
       const r = await sb.auth.signInAnonymously();
@@ -97,6 +109,7 @@
         // Google or Facebook. An anonymous session is linked, so what the person already posted stays theirs.
         async con(provider) {
           const back = location.origin + location.pathname;
+          if (session.user.is_anonymous) sessionStorage.setItem('fr-entrar', provider);
           const r = session.user.is_anonymous
             ? await sb.auth.linkIdentity({ provider, options: { redirectTo: back } })
             : await sb.auth.signInWithOAuth({ provider, options: { redirectTo: back } });
