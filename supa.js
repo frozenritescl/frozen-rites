@@ -6,6 +6,10 @@
   if (!window.supabase) { window.frErr = 'No cargó la librería de Supabase'; return; }
   // Set only inside the iPhone / Android app (nativa/src/nativa.js).
   const nat = window.frNativa;
+  // Linking fails when the Google / Apple account, or its email, already belongs to someone here.
+  const YA_TIENE_CUENTA = ['identity_already_exists', 'email_exists'];
+  // Website: the answer comes in the address, and the library may clean it, so it is read first.
+  const vuelta = new URLSearchParams((location.hash || '').slice(1) || location.search).get('error_code');
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey,
     nat ? { auth: { flowType: 'pkce', detectSessionInUrl: false } } : undefined);
   // Emails always link to the website: a mail app cannot open the address used inside the native app.
@@ -50,6 +54,14 @@
   }
 
   window.frBackend = async function () {
+    const entrar = !nat && window.sessionStorage && sessionStorage.getItem('fr-entrar');
+    if (entrar) {
+      sessionStorage.removeItem('fr-entrar');
+      if (YA_TIENE_CUENTA.includes(vuelta)) {
+        const { error } = await sb.auth.signInWithOAuth({ provider: entrar, options: { redirectTo: webUrl() } });
+        if (!error) return new Promise(() => {}); // the browser is already leaving for that page
+      }
+    }
     let { data: { session } } = await sb.auth.getSession();
     if (!session) {
       const r = await sb.auth.signInAnonymously();
@@ -112,13 +124,14 @@
             if (r.error) throw r.error;
             return r.data.url;
           };
+          if (!nat && session.user.is_anonymous) sessionStorage.setItem('fr-entrar', provider);
           const url = await abrir(session.user.is_anonymous);
           if (!nat) return;
           // Google refuses to sign in inside an app's web view, so the page opens in the phone's browser
           // and comes back to the app with a one-time code.
           let v = await nat.login(url);
           // That Google / Apple account already belongs to someone here: enter it instead of linking it.
-          if (v.error_code === 'identity_already_exists') v = await nat.login(await abrir(false));
+          if (YA_TIENE_CUENTA.includes(v.error_code)) v = await nat.login(await abrir(false));
           if (!v.code) throw new Error(v.error_description || 'no se completó el inicio de sesión');
           const { error } = await sb.auth.exchangeCodeForSession(v.code);
           if (error) throw error;

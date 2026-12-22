@@ -147,6 +147,7 @@ test('en iPhone, Google y Facebook aparecen solo junto a Apple', async () => {
   const cuenta = async (plataforma, apple) => {
     let opciones;
     const w = {
+      URLSearchParams,
       FR_CONFIG: { supabaseUrl: 'u', supabaseKey: 'k', google: true, facebook: true, apple },
       frNativa: plataforma && { plataforma, web: 'https://web/', volver: 'cl.frozenrites.app://login', push: () => ({ supported: () => false }) },
       supabase: { createClient: (u, k, o) => { opciones = o; return {
@@ -166,4 +167,49 @@ test('en iPhone, Google y Facebook aparecen solo junto a Apple', async () => {
   const [web, opciones] = await cuenta(null, false);
   assert.deepEqual(ve(web), [true, true, false]);
   assert.equal(opciones, undefined, 'la web sigue creando la conexión igual que antes');
+});
+
+// Signs in with Google from a session without account. `respuestas` is what each trip to Google brings back.
+async function entraConGoogle({ nativa, respuestas = [], hash = '', guardado = {} }) {
+  const pasos = [], sesion = { ...guardado };
+  const oauth = n => async o => { pasos.push(n); return { data: { url: n }, error: null }; };
+  const w = {
+    URLSearchParams,
+    FR_CONFIG: { supabaseUrl: 'u', supabaseKey: 'k', google: true },
+    sessionStorage: { getItem: k => sesion[k] ?? null, setItem: (k, v) => { sesion[k] = v; }, removeItem: k => { delete sesion[k]; } },
+    frNativa: nativa && { plataforma: 'android', web: 'https://web/', volver: 'cl.frozenrites.app://login',
+      push: () => ({}), login: async () => respuestas.shift() },
+    supabase: { createClient: () => ({
+      auth: { getSession: async () => ({ data: { session: { user: { id: 'x', is_anonymous: true } } } }),
+        linkIdentity: oauth('vincular'), signInWithOAuth: oauth('entrar'),
+        exchangeCodeForSession: async c => { pasos.push('codigo ' + c); return {}; } },
+      from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) })
+    }) },
+    location: { origin: 'https://web', pathname: '/', search: '', hash, reload: () => pasos.push('recargar') }
+  };
+  w.window = w;
+  vm.runInNewContext(readFileSync(new URL('../supa.js', raiz), 'utf8'), w);
+  const inicio = w.frBackend();
+  const b = await Promise.race([inicio, new Promise(r => setTimeout(r, 30))]);
+  return { b, pasos, sesion };
+}
+
+test('si ese correo ya tenía cuenta, Google entra a esa cuenta', async () => {
+  for (const error_code of ['email_exists', 'identity_already_exists']) {
+    const { b, pasos } = await entraConGoogle({ nativa: true, respuestas: [{ error_code }, { code: 'c1' }] });
+    await b.cuenta.con('google');
+    assert.deepEqual(pasos, ['vincular', 'entrar', 'codigo c1', 'recargar']);
+  }
+  const mal = await entraConGoogle({ nativa: true, respuestas: [{ error_code: 'otro', error_description: 'no' }] });
+  await assert.rejects(mal.b.cuenta.con('google'), /no/);
+  assert.deepEqual(mal.pasos, ['vincular']);
+
+  // Website: it leaves for Google, comes back with the error in the address and goes on by itself, once.
+  const ida = await entraConGoogle({});
+  await ida.b.cuenta.con('google');
+  assert.equal(ida.sesion['fr-entrar'], 'google');
+  const vuelta = await entraConGoogle({ hash: '#error=x&error_code=email_exists', guardado: ida.sesion });
+  assert.deepEqual([vuelta.b, vuelta.pasos, vuelta.sesion], [undefined, ['entrar'], {}]);
+  const otra = await entraConGoogle({ hash: '#error=x&error_code=email_exists' });
+  assert.ok(otra.b); assert.deepEqual(otra.pasos, []);
 });
