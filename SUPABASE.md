@@ -7,8 +7,7 @@
 4. SQL Editor > New query: pega todo `supabase.sql` y toca **Run**.
 5. Project Settings > API: copia **Project URL** y la clave **anon public** y pégalas en `config.js`.
    (La clave anon es pública por diseño; las reglas de supabase.sql protegen los datos.)
-6. Para ser administrador: en la app, pestaña Concursos > "Acceso Frozen Rites", pon tu correo y abre el enlace
-   que te llega. Después, en SQL Editor corre (con tu correo):
+6. Para ser administrador: en la app, "Tu cuenta", entra con tu correo o con Google. Después, en SQL Editor corre (con tu correo):
    `insert into public.admins select id from auth.users where email = 'TU_CORREO';`
 
 ## Último setlist (setlist.fm)
