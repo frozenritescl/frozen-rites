@@ -77,10 +77,6 @@
           return { id: name };
         }
       },
-      async adminLogin(email) {
-        const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
-        if (error) throw error;
-      },
       async logout() { await sb.auth.signOut(); location.reload(); },
       async portada(id) { const r = await sb.functions.invoke('portada', { body: { id } }); if (r.error) throw r.error; return r.data; },
       cuenta: {

@@ -934,12 +934,11 @@ $('#ownPanel').addEventListener('click',e=>{if(e.target.id==='opRef')renderOwn()
 $('#ownPanel').addEventListener('submit',async e=>{if(e.target.id!=='fAli')return;e.preventDefault();
   try{await add('aliados',{nom:$('#aNom').value.trim().slice(0,50),txt:$('#aTxt').value.trim().slice(0,90),link:$('#aLink').value.trim().slice(0,200),t:Date.now()});toast('Aliado agregado')}catch(err){toast('No se pudo agregar')}});
 
+/* Admin enters through "Tu cuenta" like everyone else; this only shows once signed in */
 function renderAdm(){
   const el=$('#adm');if(!webAuth){el.innerHTML='';return}
-  el.innerHTML=isOwner?`<p class="hint pad">Sesión de administrador: ${esc(webAuth.user?.email||'')} · <button class="del" type="button" id="admOut">salir</button></p>`
-  :`<details class="pad"><summary class="hint">Acceso Frozen Rites</summary><form class="f" id="fAdm" style="padding:8px 0 0"><input type="email" id="admMail" placeholder="Correo de administrador" aria-label="Correo" required><button class="btn sm" type="submit">Enviarme el enlace</button><p class="hint" id="admH"></p></form></details>`;
+  el.innerHTML=isOwner?`<p class="hint pad">Sesión de administrador: ${esc(webAuth.user?.email||'')} · <button class="del" type="button" id="admOut">salir</button></p>`:'';
 }
-$('#adm').addEventListener('submit',async e=>{if(e.target.id!=='fAdm')return;e.preventDefault();try{await webAuth.adminLogin($('#admMail').value.trim());$('#admH').textContent='Revisa tu correo y abre el enlace desde este mismo celular.'}catch(err){$('#admH').textContent='No se pudo: '+(err.message||err)}});
 $('#adm').addEventListener('click',e=>{if(e.target.id==='admOut')webAuth.logout()});
 
 const APP_URL='https://frozenritescl.github.io/frozen-rites/';
