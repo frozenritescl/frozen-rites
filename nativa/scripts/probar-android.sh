@@ -4,12 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 . scripts/foto.sh
 ID=cl.frozenrites.app
+VERSION=$(grep -oP 'versionCode \K\d+' android/app/build.gradle)
 command -v convert >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick >/dev/null; }
 # Both debug builds are signed with this machine's debug key, as both store builds share the Play key.
 adb install ../android/app/build/outputs/apk/debug/app-debug.apk
 adb shell dumpsys package $ID | grep -m1 versionCode
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-adb shell dumpsys package $ID | grep -m1 'versionCode=100 '
+adb shell dumpsys package $ID | grep -m1 "versionCode=$VERSION "
 tiene() { echo "$1"; [[ "$1" == *"$2"* ]] || { echo "FALLA: no aparece $2"; exit 1; }; }
 tiene "$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $ID)" "$ID/.LauncherActivity"
 adb shell pm grant $ID android.permission.POST_NOTIFICATIONS
