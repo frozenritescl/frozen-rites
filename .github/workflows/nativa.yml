@@ -82,12 +82,18 @@ jobs:
       - run: npm run web && npx cap sync android
       - name: Compilar
         working-directory: nativa/android
-        run: ./gradlew --no-daemon assemblePrueba
+        run: ./gradlew --no-daemon assemblePrueba bundleRelease
       - name: Mostrar el archivo en el registro
         run: |
           f=android/app/build/outputs/apk/prueba/app-prueba-unsigned.apk
           ls -l $f; sha256sum $f
           echo "APK-INICIO"; base64 -w 3000 $f; echo "APK-FIN"
+      # The bundle for Google Play, also unsigned: Play rejects it until it carries the upload key.
+      - name: Mostrar en el registro el archivo para Google Play
+        run: |
+          f=android/app/build/outputs/bundle/release/app-release.aab
+          ls -l $f; sha256sum $f
+          echo "AAB-INICIO"; base64 -w 3000 $f; echo "AAB-FIN"
 
   iphone:
     runs-on: macos-26-intel # The Apple silicon runners had no capacity (21 Dec 2026).
