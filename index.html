@@ -106,6 +106,7 @@ fieldset.vis{border:0;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap
 .blk{margin:6px 16px 14px;padding:12px;border:1px dashed #444}
 .blk h4{margin:0 0 8px;font-family:"Pirata One";font-weight:400;font-size:24px}
 .blk .row .btn{flex:1 1 auto}
+.ytb{margin:0 0 8px}.ytb iframe{display:block;border:0;width:100%;aspect-ratio:16/9;min-height:200px;background:#000}
 .spb{margin:0 0 8px;height:152px;border-radius:12px;background:#282828;color:#bbb;display:flex;align-items:center;justify-content:center;font-size:14px}.spb iframe{display:block;border:0;border-radius:12px}
 .lug{padding:8px 0;border-top:1px dashed #333}
 .lug b{font-family:"Special Elite";font-weight:400}
@@ -611,7 +612,7 @@ $('#hBtns').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if
 /* hoja de detalle */
 let openItem=null;
 function sheet(html,paper){const s=$('#sheet');$('#sIn').innerHTML=html;s.classList.toggle('paper',!!paper);s.classList.add('on');$('#sIn').scrollTop=0;document.body.style.overflow='hidden';syncBack()}
-function closeSheets(){stopSp();for(const s of document.querySelectorAll('.sheet'))s.classList.remove('on');document.body.style.overflow='';openItem=null;syncBack()}
+function closeSheets(){stopSp();stopYt();for(const s of document.querySelectorAll('.sheet'))s.classList.remove('on');document.body.style.overflow='';openItem=null;syncBack()}
 /* Phone back button: every open sheet owns one history entry (state.hoja = how many are open), so "back" closes the top sheet
    instead of leaving the app. After opening or closing a sheet, call syncBack() to add or drop the entries. */
 let backPend=false;
@@ -701,7 +702,21 @@ const spOk=()=>!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Cap
 const sinPar=b=>b.replace(/\s*\([^)]*\)/g,'').trim();
 const invitadas=c=>(c.i||'').split(',').map(x=>sinPar(x).replace(/\s+y más$/,'')).filter(spId);
 const spBox=b=>spOk()&&spId(b)?`<div class="spb" data-sp="${esc(b)}">Spotify</div>`:'';
-const spIr=b=>!spOk()&&spId(b)?`<p style="margin:0 0 8px"><a class="btn red" href="https://open.spotify.com/artist/${spId(b)}">Escuchar en Spotify</a></p>`:'';
+const spIr=b=>!spOk()&&spId(b)&&!ytDe(b)?`<p style="margin:0 0 8px"><a class="btn red" href="https://open.spotify.com/artist/${spId(b)}">Escuchar en Spotify</a></p>`:'';
+/* Official video per band, only for the Android app, which cannot show Spotify's player. Each one checked by hand: channel of the band
+   or its label, and embedding allowed. YouTube asks the app to identify itself (server.hostname in nativa/capacitor.config.json),
+   and the iPhone web view cannot, so the iPhone keeps the Spotify button. */
+const YOUTUBE={"Critical Fear":["eTki0FRIMPs","Legions"],"Avatar":["zKe8jze56Vg","Hail the Apocalypse"],"Geoff Tate":["gQV4HlcVr9w","Power"],"Hellripper":["yQpB78zs138","Hunderprest"],"Melvins":["3RMmIJn_4FA","Honey Bucket"],"Boris":["bREC4gvH5Gw","Pink"],"Osees":["HZeOw5yzMzI","Funeral Solution"],"Uli Jon Roth":["5UgaW0MVqVw","Virgin Killer"],"Evergreen Terrace":["LW5QkmoR6Dk","Chaney Can't Quite Riff..."],"Urgehal":["CVMyRMcQXIs","The Iron Children"],"Clouds":["h1ZTh147OQM","Empty Hearts"],"Mar de Grises":["7ofI_ysqtMU","Shining Human Skin"],"Warlock Corpse":["9W3vj1pN9eY","Black Throne"],"Galneryus":["nsi9HEmZl9Y","Angel of Salvation"],"Biohazard":["9n-XnSoAneU","Punishment"],"Hirax":["OOHk-9cJMYU","Hellion Rising"],"Alcest":["Tn7wvu8R4Wk","Protection"],"Saor":["gsUqVnSQucM","Beyond the Wall"],"Chelsea Wolfe":["49MYJkEazIg","Feral Love"],"Eleine":["eKYHfQuBHFg","We Shall Remain"],"Antimatter":["9ksLDA2CrxY","Epitaph"],"Cavalera":["qCMz704soB4","Escape to the Void"],"Epica":["sTbk3SfUq9Q","Abyss of Time"],"Rhapsody":["nE7pz87rASo","Emerald Sword"],"Motionless in White":["B3faYe5V4Sk","Voices"],"Overkill":["3AnXxcqWv1o","Bring Me the Night"],"Sabïre":["UmRSGr0JIBY","Rise to the Top"],"Mägo de Oz":["xvVLWSsKjkI","Fiesta pagana 2.0"],"Arch Enemy":["mjF1rmSV1dM","The Eagle Flies Alone"],"Jelusick":["071Da4yicWA","Acid Rain"],"Acid King":["B76JnaGKXKk","Destination Psych / Beyond Vision"],"Pretty Boy Floyd":["z2drjRXFlO8","Feel the Heat"],"Edu Falaschi":["dcwDLOiSvLI","The Ancestry"],"Vomitory":["DRLygJjEC5g","Regorge in the Morgue"],"Saurom":["DXziqv07mx8","Cuando nadie nos ve"],"Lacuna Coil":["4wfRHPsRGkk","Heaven's a Lie"],"Kanonenfieber":["HSgdeel18qc","Der Füsilier I"],"Till Lindemann":["GbfeH6Q8PzY","Ich hasse Kinder"],"HammerFall":["vAtBVRFD_Zg","Hearts on Fire"],"Floor Jansen":["RAnIRd39Pr8","Me Without You"],"Emperor":["yac_JCY55po","I Am the Black Wizards"],"Beast in Black":["2N4tXf3Ensw","Blind and Frozen"],"KK's Priest":["cqOZJAZR1XM","Hellfire Thunderbolt"],"King Diamond":["TJH0eBtnbcs","Welcome Home"],"Amon Amarth":["edBYB1VCV0k","Twilight of the Thunder God"],"The Ocean Collective":["iZ83joKMyUs","Bathyalpelagic II: The Wish in Dreams"],"Lörihen":["4ZOBRxl5U_4","Libertad"],"Soen":["qLSh0E0Rikc","Lotus"],"Rhapsody of Fire":["__6VtmQxsg0","Into the Legend"],"Masterplan":["nlb0yZIXvgs","Chase the Light"],"Ill Niño":["rNH4IdCJZf8","How Can I Live"],"Royal Hunt":["6Tn4ftJGw3I","Ride into the Sunset"],"Tarja":["wbeQVzXvtok","I Walk Alone"],"Within Temptation":["lWNOLqs1IPQ","Ice Queen"],"Equilibrium":["Yom8nNqmxvQ","Blut im Auge"],"White Lion":["k23W7--8DgQ","Wait"],"Slipknot":["6fVE8kSM43I","Duality"],"Omnium Gatherum":["ubmuUiozKyo","Frontiers"],"Rata Blanca":["51cZsDsVOqc","La leyenda del hada y el mago"],"Frankie and the Witch Fingers":["Pe8aWbYZSb4","Cavehead"],"Weight of Emptiness":["4SQ57c3qiLs","Defrosting"],"Bosque de Hualles":["VUphkPXUq8o","Agreste"],"Terror Society":["0KA6gDuyAcM","Hypocrite"],"Alissa White-Gluz":["T21hSKREXGk","Checkmate"],"Mortiis":["88tqXZBs3KI","Parasite God"],"Metal Church":["X23RO0LjUk8","F.A.F.O."],"Tailgunner":["nnsTQq_8mR8","Midnight Blitz"],"Stone Temple Pilots":["V5UOC0C0x8Q","Plush"],"Agnostic Front":["j8Ef0ui74JM","Gotta Go"],"Avalanch":["fliJ2bmnYxU","El Peregrino"],"Candlebox":["eu3EuWg2qNI","Far Behind"],"Marilyn Manson":["Ypkv0HeUvTc","The Beautiful People"],"Hatebreed":["viD6JMRGbbM","Looking Down the Barrel of Today"],"Mawiza":["xmGW3emx36Y","Wingkawnoam"]};
+const ytDe=b=>window.Capacitor?.getPlatform?.()==='android'&&Object.hasOwn(YOUTUBE,b)?YOUTUBE[b]:null;
+const ytBox=b=>{const y=ytDe(b);return y?`<div class="ytb" data-yt="${esc(b)}"><button class="btn red" type="button">▶ Video: ${esc(y[1])}</button></div>`:''};
+/* YouTube is contacted only after the tap. One video at a time, at least 200x200, nothing on top, and never in the background: their rules */
+function stopYt(){for(const d of document.querySelectorAll('.ytb'))if(d.querySelector('iframe'))d.outerHTML=ytBox(d.dataset.yt)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopYt()});
+document.addEventListener('click',e=>{const d=e.target.closest('.ytb');if(!d||!e.target.closest('button'))return;
+  if(!navigator.onLine){toast('Necesitas conexión para ver el video');return}
+  stopYt();const b=d.dataset.yt,f=document.createElement('iframe');
+  f.src=`https://www.youtube-nocookie.com/embed/${ytDe(b)[0]}?autoplay=1&playsinline=1&fs=0&rel=0&hl=es-419`;
+  f.title='Video de '+b;f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';d.replaceChildren(f)});
 /* Official Spotify player. Each one loads only when the person scrolls to it, so a concert with many bands stays light
    and Spotify gets nothing from who does not reach it (privacidad.html says so). Do not cover, restyle or cut it: their terms forbid it. */
 let spObs=null,spTimer=0,spLast=null;
@@ -720,12 +735,12 @@ function extras(c,part){
   if(part==='musica'){
     const I=invitadas(c).filter(b=>!B.includes(b)),hay=I.length||B.some(b=>spId(sinPar(b)));
     if(!B.length&&!(hay&&I.length))return '';
-    return `<div class="blk"><h4>Para ir calentando</h4>${B.map(b=>`<p style="margin:6px 0 6px"><b class="gt" style="font-size:20px">${esc(b)}</b></p>${spBox(sinPar(b))}${spIr(sinPar(b))}<div class="row" style="margin-bottom:8px">${spIr(sinPar(b))?'':`
-  <a class="btn sm" href="https://open.spotify.com/search/${encodeURIComponent(b)}">Spotify</a>`}
+    return `<div class="blk"><h4>Para ir calentando</h4>${B.map(b=>`<p style="margin:6px 0 6px"><b class="gt" style="font-size:20px">${esc(b)}</b></p>${spBox(sinPar(b))}${ytBox(sinPar(b))}${spIr(sinPar(b))}<div class="row" style="margin-bottom:8px">${spIr(sinPar(b))?'':`
+  <a class="btn sm" href="https://open.spotify.com/${ytDe(sinPar(b))?'artist/'+spId(sinPar(b)):'search/'+encodeURIComponent(b)}">Spotify</a>`}
   <a class="btn sm" href="https://music.youtube.com/search?q=${encodeURIComponent(b)}">YouTube Music</a>
   <a class="btn sm" href="https://music.apple.com/cl/search?term=${encodeURIComponent(b)}">Apple Music</a>
   <a class="btn sm" href="https://www.deezer.com/search/${encodeURIComponent(b)}">Deezer</a>
-  <a class="btn sm" href="https://www.setlist.fm/search?query=${encodeURIComponent(b)}">Último setlist</a></div>`).join('')}${I.map(b=>`<p style="margin:10px 0 6px"><b class="gt" style="font-size:18px">${esc(b)}</b></p>${spBox(b)}${spIr(b)}`).join('')}${hay&&spOk()?'<p class="hint dimp" style="margin:8px 0 0">Reproductor oficial de Spotify, que puede usar cookies. Sin tu cuenta de Spotify suenan adelantos cortos.</p>':''}</div>`;
+  <a class="btn sm" href="https://www.setlist.fm/search?query=${encodeURIComponent(b)}">Último setlist</a></div>`).join('')}${I.map(b=>`<p style="margin:10px 0 6px"><b class="gt" style="font-size:18px">${esc(b)}</b></p>${spBox(b)}${ytBox(b)}${spIr(b)}${ytDe(b)?`<div class="row" style="margin-bottom:8px"><a class="btn sm" href="https://open.spotify.com/artist/${spId(b)}">Spotify</a></div>`:''}`).join('')}${[...B.map(sinPar),...I].some(ytDe)?'<p class="hint dimp" style="margin:8px 0 0">Videos de YouTube. Al tocar uno, YouTube recibe tu dirección IP y rigen sus <a href="https://www.youtube.com/t/terms">condiciones</a> y la <a href="https://policies.google.com/privacy?hl=es-419">privacidad de Google</a>.</p>':''}${hay&&spOk()?'<p class="hint dimp" style="margin:8px 0 0">Reproductor oficial de Spotify, que puede usar cookies. Sin tu cuenta de Spotify suenan adelantos cortos.</p>':''}</div>`;
   }
   return `${ok?`<div class="blk"><h4>Cómo llegar</h4><p class="hint" style="margin:0 0 8px">${esc(place)}</p><div class="row">
   <a class="btn sm" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(place)}">Metro y micro</a>

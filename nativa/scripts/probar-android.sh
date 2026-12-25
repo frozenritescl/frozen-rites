@@ -28,6 +28,7 @@ sleep 2
 adb shell pidof $ID
 node scripts/revisar-android.mjs
 foto android-ficha /tmp/ficha.png
+foto android-video /tmp/video.png
 adb logcat -d | grep -E 'Capacitor/Console|FATAL|AndroidRuntime' | tail -30 || true
 if [[ "$(adb logcat -d -s ActivityManager)" == *"ANR in $ID"* ]]; then echo 'FALLA: la app se quedó pegada'; exit 1; fi
 if adb logcat -d -s AndroidRuntime | grep -q "Process: $ID"; then echo 'FALLA: la app se cerró sola'; exit 1; fi

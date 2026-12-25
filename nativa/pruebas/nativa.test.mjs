@@ -38,6 +38,17 @@ test('el paquete no depende de la red para verse ni registra el service worker',
   assert.ok(html.indexOf('nativa.js') < html.indexOf('"supa.js"'));
 });
 
+test('cada video de YouTube es de una banda conocida, y la app se identifica como pide YouTube', () => {
+  const tabla = n => JSON.parse(html.match(new RegExp(`const ${n}=(\\{.*?\\});\n`))[1]);
+  const videos = tabla('YOUTUBE'), bandas = tabla('SPOTIFY');
+  assert.ok(Object.keys(videos).length > 50);
+  for (const [banda, [id, tema]] of Object.entries(videos)) {
+    assert.ok(bandas[banda], banda); assert.match(id, /^[\w-]{11}$/, banda); assert.ok(tema, banda);
+  }
+  const config = JSON.parse(lee('capacitor.config.json'));
+  assert.equal(config.server.hostname, config.appId);
+});
+
 test('lee la agenda de la página publicada', () => {
   const { _ } = telefono();
   assert.ok(_.extraer(html).cs.length > 10);

@@ -56,3 +56,7 @@ En Xcode, la primera vez: App → Signing & Capabilities → elegir el equipo (s
 9. Capacitor 8 tiene mantención hasta el 30 de mayo de 2027. Capacitor 9 pide Xcode 27.
 
 La página se arma desde `tpl.html`, que está fuera de este repositorio. Al unir este cambio hay que llevar ahí los mismos cambios de `index.html`, o el próximo armado los borra.
+
+## Videos de YouTube (solo Android)
+
+`YOUTUBE`, en `index.html`, tiene un video por banda, siempre del canal de la banda o de su sello. YouTube pide que la app se identifique: por eso `server.hostname` es `cl.frozenrites.app`. No cambiarlo, porque cada teléfono perdería la sesión y los recordatorios. En iPhone la página de la app no le entrega esa identificación a YouTube, así que ahí queda el botón de Spotify.

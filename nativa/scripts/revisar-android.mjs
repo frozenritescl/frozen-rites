@@ -43,6 +43,17 @@ adb('shell input keyevent 4');
 const abiertas = () => evalua(`document.querySelectorAll('.sheet.on').length`);
 for (let i = 0; i < 20 && await abiertas(); i++) await espera(500);
 assert.equal(await abiertas(), 0, 'el botón Atrás cierra la ficha');
+// A band video opens inside the app and leaves on its own when the app goes to the background.
+assert.equal(await evalua('location.origin'), 'https://cl.frozenrites.app');
+assert.ok(await evalua(`(() => { for (const e of document.querySelectorAll('#list .ev')) { e.click(); if (document.querySelector('.sheet.on .ytb')) return true; document.querySelector('.sheet.on [data-close]').click(); } return false; })()`), 'hay una tocata con video');
+await evalua(`(() => { const b = document.querySelector('.sheet.on .ytb button'); b.scrollIntoView({ block: 'center' }); b.click(); })()`); await espera(12000);
+const video = await evalua(`(() => { const f = document.querySelector('.ytb iframe').getBoundingClientRect(); return [f.width, f.height, document.querySelectorAll('.spb').length]; })()`);
+console.log('video de la banda:', video);
+assert.ok(video[0] >= 200 && video[1] >= 200, 'YouTube pide al menos 200 x 200'); assert.equal(video[2], 0, 'Spotify no va dentro de la app');
+execSync('adb exec-out screencap -p > /tmp/video.png', { shell: '/bin/bash' });
+adb('shell input keyevent 3'); await espera(3000);
+assert.equal(await evalua(`document.querySelectorAll('.ytb iframe').length`), 0, 'el video no sigue sonando con la app cerrada');
+adb('shell am start -W -n cl.frozenrites.app/.LauncherActivity'); await espera(3000);
 const agenda = await evalua(`fetch(frNativa.web + 'index.html').then(r => r.text()).then(t => frNativa._.extraer(t).cs.length)`);
 assert.ok(agenda > 0); console.log('conciertos leídos de la página publicada:', agenda);
 const token = await evalua(`(async () => {
