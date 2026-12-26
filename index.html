@@ -692,7 +692,7 @@ const listaBox=c=>{const l=Object.hasOwn(LISTAS,c.id)?LISTAS[c.id]:null;return l
   <a class="btn red" href="https://open.spotify.com/playlist/${l.sp}">Spotify</a>
   <a class="btn red" href="https://music.youtube.com/playlist?list=${l.yt}">YouTube Music</a>
   <a class="btn red" href="https://www.youtube.com/playlist?list=${l.yt}">YouTube</a>
-  ${l.sl?`<a class="btn" href="https://sdz.sh/${l.sl}">Otra app: Apple Music, Deezer, Tidal…</a>`:''}</div></div>`:''};
+  ${l.sl?`<a class="btn" href="https://sdz.sh/${l.sl}">Apple Music, Deezer y otras</a>`:''}</div></div>`:''};
 /* Spotify's widget licence only covers web pages, so the iPhone/Android package keeps the links */
 const spOk=()=>!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const sinPar=b=>b.replace(/\s*\([^)]*\)/g,'').trim();
