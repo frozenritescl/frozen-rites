@@ -334,6 +334,30 @@ html.oscuro .paper .blk{border-color:#3d3c39}
 #bTema{min-width:40px;padding:0 9px;font-size:17px;line-height:1}
 html .lug.pri{border-top-color:var(--red)}
 a.wl{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+/* === FANZINE DE LA TOCATA === */
+.fzc{margin:0 16px 16px;padding:16px;background:#141413;color:#e6e4df;box-shadow:3px 3px 0 var(--drop)}
+.fzc h3{font-size:30px}.fzc p{margin:6px 0 12px}.fzc .btn{border-color:#e6e4df;color:#e6e4df}.fzc .btn.lleno{background:#e6e4df;color:#141413}
+.fzg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;padding:4px 16px 24px}
+.fzg button{background:none;border:0;padding:0;text-align:left}.fzg b{display:block;font:400 22px/1.1 "Germania One",serif;margin-top:8px}.fzg small{color:var(--dim)}
+.fzim{display:block;width:100%;object-fit:cover;filter:grayscale(1) contrast(1.35);border:1.5px solid #141413;background:#8f8d89}
+.fzg .fzim{aspect-ratio:3/4;box-shadow:3px 3px 0 #141413}
+.fzsin{display:grid;place-items:center;aspect-ratio:3/4;background:#141413;color:#e6e4df;font:400 26px/1.1 "Germania One",serif;padding:10px;text-align:center;overflow-wrap:anywhere}
+.fzr{padding:0 16px}.fzr h2{font-size:46px;overflow-wrap:anywhere}.fzr .cab{display:flex;justify-content:space-between;gap:10px;border-bottom:3px solid currentColor;padding-bottom:8px;margin-bottom:10px}
+.fzr .port{margin:16px 0 20px;transform:rotate(-.8deg)}.fzr .port p{background:#141413;color:#e6e4df;margin:0;padding:9px 12px 6px}
+.fzr .cro{border-top:3px solid currentColor;margin-top:22px;padding-top:12px}.fzr .cro h3{font-size:30px}.fzr .cro h4{font:400 21px/1.1 "Germania One",serif;margin:18px 0 6px}
+.fzr .par{margin:0 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}.fzr .par cite{display:block;font-style:normal;margin-top:4px;color:var(--dim)}
+.fzr .int{font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fzr .fotos{columns:2;column-gap:14px;margin-top:18px}.fzr .fotos figure{break-inside:avoid;margin:0 0 16px}.fzr figcaption{font-size:14px;margin-top:5px;overflow-wrap:anywhere}
+.fza{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
+.fzv{margin:0 16px 20px}.fzv .row{align-items:center;margin-top:8px}.fzv .txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
+.fzpart{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}.fzpart legend{padding:0;margin-bottom:6px}
+#fFz .chk,#fRev .chk{height:auto;padding:8px 10px;align-items:center}#fFz .chk input,#fRev .chk input{flex:none;width:18px;height:18px;padding:0;accent-color:#141413}
+.fzr+.pad .btn.red,.sheet .fzneg{background:#141413;border-color:#141413;color:#e6e4df}
+.fzmi{display:block;width:min(70%,300px);margin:6px auto 14px}
+html.oscuro .fzc{background:#0b0b0a;outline:1px solid #6b6965}html.oscuro .fzim{border-color:#8f8d89}html.oscuro .fzg .fzim{box-shadow:3px 3px 0 #000}
+html.oscuro .sheet .fzneg{background:#e6e4df;border-color:#e6e4df;color:#141413}html.oscuro #fFz .chk input,html.oscuro #fRev .chk input{accent-color:#e6e4df}
+@media print{body.fzprint>*:not(#sheet){display:none!important}body.fzprint,body.fzprint .sheet,body.fzprint .sheet .in{background:#fff!important;color:#111!important;overflow:visible!important}
+body.fzprint .sheet,body.fzprint .sheet .in{position:static;max-height:none;max-width:none;border:0}body.fzprint .grab,body.fzprint .noimp{display:none!important}body.fzprint::before{display:none}.fzr .port .fzim{max-height:165mm;object-fit:contain;object-position:left}.fzim,.fzr .port p{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -396,8 +420,9 @@ a.wl{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weig
 
 <!-- COMUNIDAD -->
 <section data-v="comunidad">
+  <div id="fzBox"></div>
   <div class="sh"><h2>Desde la tocata</h2><small id="pCount"></small></div>
-  <p class="pad" style="padding-top:0;margin:0;color:#cfcdc6">Suban su foto y cuenten cómo estuvo. Lo que se publica acá lo ve toda la comunidad.</p>
+  <p class="pad" style="padding-top:0;margin:0">Suban su foto y cuenten cómo estuvo. Lo que se publica acá lo ve toda la comunidad.</p>
   <div class="box">
     <h3>Comparte tu historia</h3>
     <form class="f" id="fPost" style="padding:10px 0 0">
@@ -538,7 +563,7 @@ const fecha=c=>{const d=pd(c.f);return `${DIA[d.getDay()]} ${d.getDate()} de ${M
 
 /* estado compartido */
 let webAuth=null,db=null,me=null,rawMe=null,isOwner=false,assets=null;
-const S={com:[],voy:[],posts:[],likes:[],votos:[],con:[],afiches:[],lugares:[],aliados:[],noticias:[],rituales:[]};
+const S={com:[],voy:[],posts:[],likes:[],votos:[],con:[],afiches:[],lugares:[],aliados:[],noticias:[],rituales:[],fz:[],fzv:[],fzn:[]};
 const countCom=id=>S.com.filter(x=>x.item===id).length;
 const countVoy=id=>S.voy.filter(x=>x.item===id).length;
 const iVoy=id=>me&&S.voy.some(x=>x.item===id&&x.uid===me);
@@ -645,6 +670,7 @@ function openC(id){
   <a class="btn sm" href="${esc(icsUrl(c))}" download="${esc(c.id)}-frozen-rites.ics">Apple / otro</a></div></details>
   <button class="btn" type="button" id="bVoy" aria-pressed="${iVoy(id)}">${iVoy(id)?'Voy ✓':'Voy'}</button></div>
   <p class="hint pad" style="padding-top:0" id="voyN">${countVoy(id)} personas de la comunidad van</p>
+  <p class="hint pad" style="padding-top:0" id="voyQ">${fzVoyTxt(id)}</p>
   <div id="voyAdm"></div>
   ${extras(c,'ir')}
   <div id="afi"></div>
@@ -821,8 +847,7 @@ $('#rgrid').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if
 const views=['agenda','noticias','rituales','comunidad','tiendas'];
 function go(v){if(!views.includes(v))v='agenda';for(const s of document.querySelectorAll('section[data-v]'))s.classList.toggle('on',s.dataset.v===v);for(const b of document.querySelectorAll('nav.tabs button'))b.setAttribute('aria-current',b.dataset.t===v);scrollTo(0,0);store('fr-tab',v)}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){history.replaceState(null,'','#'+b.dataset.t);go(b.dataset.t)}});
-addEventListener('hashchange',()=>go(location.hash.slice(1)));
-go(location.hash.slice(1)||'agenda');
+addEventListener('hashchange',()=>fzHash()||go(location.hash.slice(1)));
 
 /* apodo */
 /* cuenta */
@@ -902,13 +927,202 @@ $('#fCon').addEventListener('submit',async e=>{e.preventDefault();if(!db){$('#cH
 document.addEventListener('click',async e=>{
   const r=e.target.closest('[data-rep]');
   if(r){e.preventDefault();e.stopPropagation();if(!db){toast('Para reportar tienes que abrir la app con conexión');return}
-    const ref=r.dataset.rep;const [col,id]=ref.split('/');const src=(col==='comentarios'?S.com:S.posts).find(x=>x._id===id)||{};
+    const ref=r.dataset.rep;const [col,id]=ref.split('/');const src=(col==='comentarios'?S.com:col==='fanzine'?S.fz:S.posts).find(x=>x._id===id)||{};
     try{await db.doc('opiniones/'+rawMe+'-r'+Date.now()).set({tipo:'reporte',ref,quien:r.dataset.ru||'',nickR:src.nick||'',txt:String(src.txt||'').slice(0,300),foto:src.foto||'',nick:nick||'',t:Date.now()});r.textContent='reportado';r.disabled=true;toast('Gracias. Frozen Rites lo va a revisar.')}catch(err){toast('No se pudo reportar')}
     return}
   const b=e.target.closest('[data-blk]');
   if(b){e.preventDefault();e.stopPropagation();BLQ.add(b.dataset.blk);try{localStorage.setItem('fr-bloq',JSON.stringify([...BLQ]))}catch(e){}
-    renderCm();renderFeed();toast('Listo. Ya no verás lo que publique esa persona en este teléfono.')}
+    renderCm();renderFeed();fzCambio();if(fzVista?.[0]==='ver'&&$('#sIn .fzr'))fzVer(fzVista[1]);toast('Listo. Ya no verás lo que publique esa persona en este teléfono.')}
 },true);
+
+/* === FANZINE DE LA TOCATA ===
+   fanzine/<concert>_<uid>   one contribution per person and concert: photo and/or text, with the credit the person chose
+   fanvotos/<concert>_<uid>  one vote per person for the cover
+   fanzines/<concert>        the published issue, written only by the admin. It lists contribution ids instead of copying them,
+                             so whoever deletes their part, or their account, also leaves the fanzine.
+   The database enforces ids, author and dates (supabase/fanzine.sql). */
+const FZ_DIAS=3;
+const FZ_PARTES=[['previa','La previa','La fila, los teloneros, con quién fuiste . . .'],['show','El show','¿Cómo sonó? ¿Qué tema fue el mejor?'],['mejor','Lo mejor de la noche','Una línea basta . . .'],['salida','A la salida','¿Con qué te quedas?']];
+const fzDias=c=>Math.round((today-pd(c.f))/864e5);
+const fzAbierta=c=>{const d=fzDias(c);return d>=0&&d<=FZ_DIAS};
+const fzCierre=c=>{const d=pd(c.f);d.setDate(d.getDate()+FZ_DIAS);return `${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]}`};
+const fzDe=id=>S.fz.filter(x=>x.conc===id&&!BLQ.has(x.uid)).sort((a,b)=>a.t-b.t);
+const fzMio=id=>S.fz.find(x=>x._id===id+'_'+me);
+const fzVotos=p=>S.fzv.filter(v=>v.post===p).length;
+const fzNum=n=>{let r='';for(const[v,s]of[[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){r+=s;n-=v}return r};
+const fzIg=s=>{const m=String(s||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[/?].*$/,'');return /^[A-Za-z0-9._]{1,30}$/.test(m)?m:''};
+const fzCred=x=>`${esc(x.nick||'Anónimo')}${fzIg(x.ig)?` · <a class="fza" href="https://www.instagram.com/${esc(fzIg(x.ig))}/" target="_blank" rel="noopener">@${esc(fzIg(x.ig))}</a>`:''}`;
+const fzFoto=(x,alt)=>`<img class="fzim" src="${esc(blob(x.foto))}" alt="${esc(alt||'Foto de '+(x.nick||'Anónimo'))}" loading="lazy">`;
+const fzNativa=()=>!spOk();
+const fzItems=z=>(z.items||[]).map(id=>S.fz.find(x=>x._id===id)).filter(x=>x&&!BLQ.has(x.uid));
+const fzTapa=(z,L)=>L.find(x=>x._id===z.port&&x.foto)||L.find(x=>x.foto);
+const fzVoyTxt=id=>iVoy(id)?'Si tienes los avisos activados, te recordamos la tocata el día antes. Al día siguiente te pedimos tu foto o tu relato para el fanzine.':'';
+var fzPend='',fzCargado={},fzVista=null,fzBorr=null,fzPag=null;
+
+function renderFz(){
+  const el=$('#fzBox');if(!el)return;
+  const pub=S.fzn.slice().sort((a,b)=>b.n-a.n),salio=id=>pub.some(z=>z.conc===id);
+  const ab=fzCargado.fz&&fzCargado.fzn?DATA.cs.filter(c=>fzAbierta(c)&&!salio(c.id)):[];
+  const prox=cs.find(c=>!fzAbierta(c));
+  const rev=isOwner?[...new Set(S.fz.map(x=>x.conc))].filter(id=>!salio(id)):[];
+  el.innerHTML=`<div class="sh"><h2>Fanzine de la tocata</h2></div>`+
+  ab.map(c=>{const n=fzDe(c.id).length,mio=fzMio(c.id);return `<div class="fzc"><h3>${esc(c.b)}</h3><p>${mio?'Ya estás en este fanzine.':'¿Fuiste? El fanzine lo arman ustedes, con sus fotos y relatos, y cada uno sale con su nombre.'} Recibimos hasta el ${fzCierre(c)}.</p><div class="row"><button class="btn lleno" type="button" data-fz="form" data-id="${esc(c.id)}">${mio?'Cambiar mi parte':'Mandar mi parte'}</button>${n?`<button class="btn" type="button" data-fz="votar" data-id="${esc(c.id)}">Votar la portada (${n})</button>`:''}</div></div>`}).join('')+
+  (!ab.length&&prox?`<p class="pad" style="padding-top:0;margin:0">Después de cada tocata armamos un fanzine con las fotos y relatos de los que fueron. El próximo: <b>${esc(prox.b)}</b>, ${fecha(prox)}.</p>`:'')+
+  rev.map(id=>{const c=byId[id];return `<div class="box" style="border-color:#7d0b10"><span class="ribbon">Solo tú ves esto</span><h3>${esc(c?.b||id)}</h3><p style="margin:6px 0 10px">${S.fz.filter(x=>x.conc===id).length} partes recibidas. ${c&&fzAbierta(c)?`Se reciben hasta el ${fzCierre(c)}.`:'Listo para revisar.'}</p><button class="btn red" type="button" data-fz="rev" data-id="${esc(id)}">Revisar y publicar</button></div>`}).join('')+
+  (pub.length?`<div class="fzg">${pub.map(z=>{const p=fzTapa(z,fzItems(z));return `<button type="button" data-fz="ver" data-id="${esc(z.conc)}">${p?fzFoto(p,''):`<span class="fzsin">${esc(z.b)}</span>`}<b>${esc(z.b)}</b><small>Fanzine N° ${fzNum(z.n)}</small></button>`}).join('')}</div>`:'');
+}
+function fzCab(t){return `<div class="grab"><span class="gt" style="font-size:22px">${t}</span><button class="x-close" type="button" data-close aria-label="Cerrar">×</button></div>`}
+
+/* send or change my part */
+let fzFile=null;
+function fzForm(id){
+  const c=byId[id];if(!c||!fzAbierta(c)){toast('Ya no se reciben partes de esa tocata');return}
+  const x=fzMio(id)||{},parte=x.parte||'mejor',anon=x._id?!x.nick||x.nick==='Anónimo':anonMode;fzFile=null;openItem=null;fzVista=['form',id];
+  sheet(`${fzCab('Tu parte del fanzine')}<form class="f" id="fFz" data-id="${esc(id)}" style="padding-top:0"><p class="hint">${esc(c.b)} · ${esc(venue(c))}. Manda una foto, un relato o las dos cosas.</p>
+  <img class="prev" id="zPrev" alt="Tu foto" ${x.foto?`src="${esc(blob(x.foto))}" style="display:block"`:''}><label class="drop"><span id="zDrop">${x.foto?'Cambiar foto':'Elegir foto'}</span><input type="file" id="zFile" accept="image/*"></label>
+  <fieldset class="fzpart"><legend class="hint">¿Qué parte de la noche cuentas?</legend>${FZ_PARTES.map(([k,n])=>`<label class="chk"><input type="radio" name="zParte" value="${k}" ${k===parte?'checked':''}> ${n}</label>`).join('')}</fieldset>
+  <textarea id="zTxt" maxlength="600" aria-label="Tu relato" placeholder="${FZ_PARTES.find(p=>p[0]===parte)[2]}">${esc(x.txt||'')}</textarea>
+  <label for="zNick">Tu crédito sale así</label><input id="zNick" maxlength="30" placeholder="Tu apodo" value="${esc(anon?'':x.nick||nick)}" ${anon?'disabled':''}><input id="zIg" maxlength="60" placeholder="Tu Instagram (opcional)" aria-label="Tu Instagram, opcional" autocapitalize="none" autocorrect="off" value="${esc(anon?'':x.ig||store('fr-ig')||'')}" ${anon?'disabled':''}>
+  <label class="chk"><input type="checkbox" id="zAnon" ${anon?'checked':''}> Prefiero salir como Anónimo</label>
+  <label class="chk"><input type="checkbox" id="zOk" ${x._id?'checked':''}><span>La foto y el texto son míos y pueden salir en el fanzine, que cualquiera puede compartir o imprimir.</span></label>
+  <button class="btn fzneg" type="submit" id="zSend">Mandar al fanzine</button><p class="hint" id="zH" role="status"></p>
+  <p class="hint">Aceptas las <a href="https://frozenritescl.github.io/frozen-rites/terminos.html" target="_blank" rel="noopener">reglas de la comunidad</a>. Puedes sacar tu parte cuando quieras.</p>
+  ${x._id?`<button class="del" type="button" data-fz="sacar" data-id="${esc(id)}">sacar mi parte</button>`:''}</form>`,true);
+}
+async function fzMandar(f){
+  const id=f.dataset.id,h=$('#zH'),x=fzMio(id),txt=$('#zTxt').value.trim(),anon=$('#zAnon').checked,ap=$('#zNick').value.trim(),igt=$('#zIg').value.trim(),ig=fzIg(igt);
+  if(!db){h.textContent='Sin conexión a la comunidad.';return}
+  if(!fzFile&&!x?.foto&&!txt){h.textContent='Agrega una foto o escribe algo.';return}
+  if(!anon&&!ap){h.textContent='Escribe tu apodo o elige salir como Anónimo.';$('#zNick').focus();return}
+  if(!anon&&igt&&!ig){h.textContent='Revisa tu Instagram: va solo el nombre de usuario.';$('#zIg').focus();return}
+  if(!$('#zOk').checked){h.textContent='Marca la casilla para que tu parte pueda salir en el fanzine.';return}
+  $('#zSend').disabled=true;h.textContent='Mandando . . .';let nueva='';
+  try{
+    if(fzFile){if(!assets)throw new Error('no se pueden subir fotos en este momento');nueva=(await assets.upload(await shrink(fzFile,1600))).id}
+    await db.doc('fanzine/'+id+'_'+me).set({conc:id,parte:f.elements.zParte.value,txt:txt.slice(0,600),foto:nueva||x?.foto||'',nick:anon?'Anónimo':ap,ig:anon?'':ig,ok:true,uid:me,t:x?.t||Date.now()});
+    if(nueva&&x?.foto)assets.borrar?.(x.foto).catch(()=>{});
+    if(!anon){store('fr-ig',ig);if(!nick){nick=ap;store('fr-nick',nick);showNick();db.doc('perfiles/'+me).set({nick,anon:anonMode,t:Date.now()}).catch(()=>{})}}
+    closeSheets();toast('Listo, ya estás en el fanzine');
+  }catch(err){if(nueva)assets.borrar?.(nueva).catch(()=>{});h.textContent='No se pudo mandar: '+(err.message||err);$('#zSend').disabled=false}
+}
+async function fzSacar(b){
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='toca de nuevo para sacarla';return}
+  const x=fzMio(b.dataset.id);if(!x)return;
+  try{await db.doc('fanzine/'+x._id).delete();if(x.foto)assets?.borrar?.(x.foto).catch(()=>{});closeSheets();toast('Sacamos tu parte')}catch(e){toast('No se pudo sacar')}
+}
+
+/* vote for the cover */
+function fzVotar(id,mismo){
+  const c=byId[id];if(!c)return;const L=fzDe(id).sort((a,b)=>!!b.foto-!!a.foto),mv=S.fzv.find(v=>v._id===id+'_'+me)?.post,top=mismo?$('#sIn').scrollTop:0;openItem=null;fzVista=['votar',id];
+  sheet(`${fzCab('Vota la portada')}<p class="pad" style="padding-top:0;margin:0">${esc(c.b)}. La foto con más \u{1F918} va en la portada. Tienes un voto y lo puedes cambiar hasta el ${fzCierre(c)}.</p>
+  ${L.map(x=>`<div class="fzv">${x.foto?fzFoto(x):''}${x.txt?`<p class="txt">${esc(x.txt)}</p>`:''}<div class="row"><span style="flex:1">${fzCred(x)}</span>${x.foto?`<button class="btn sm" type="button" data-fz="voto" data-id="${esc(id)}" data-p="${esc(x._id)}" aria-pressed="${mv===x._id}" ${x.uid===me?'disabled':''} aria-label="Votar por la foto de ${esc(x.nick)}">\u{1F918} ${fzVotos(x._id)}</button>`:''}</div>${modBtns('fanzine/'+x._id,x)}</div>`).join('')||'<p class="empty">Todavía no llega nada.</p>'}`,true);
+  $('#sIn').scrollTop=top;
+}
+async function fzVoto(id,p){
+  const k='fanvotos/'+id+'_'+me;
+  try{if(S.fzv.some(v=>v._id===id+'_'+me&&v.post===p))await db.doc(k).delete();else await db.doc(k).set({conc:id,post:p,uid:me,t:Date.now()})}catch(e){toast('No se pudo votar')}
+}
+
+/* admin: review, choose the cover and publish */
+function fzRev(id){
+  const c=byId[id]||S.fzn.find(z=>z.conc===id),z=S.fzn.find(x=>x.conc===id);if(!isOwner||!c)return;openItem=null;
+  const L=S.fz.filter(x=>x.conc===id).sort((a,b)=>fzVotos(b._id)-fzVotos(a._id)||a.t-b.t),b=fzBorr?.conc===id?fzBorr:z,port=b?.port||L.find(x=>x.foto)?._id;fzVista=['rev',id];
+  sheet(`${fzCab('Revisar fanzine')}<form class="f" id="fRev" data-id="${esc(id)}" style="padding-top:0"><p class="hint">${esc(c.b)}. Solo tú ves esto. Desmarca lo que no deba salir.${!z&&byId[id]&&fzAbierta(byId[id])?` Todavía se reciben partes hasta el ${fzCierre(byId[id])}; si publicas antes, las que lleguen después quedan fuera.`:''}</p>
+  <label for="vTit">Título de la crónica</label><input id="vTit" maxlength="90" value="${esc(b?.tit||'')}" placeholder="Ej: Así se vivió ${esc(c.b)}">
+  <label for="vInt">Entrada (opcional)</label><textarea id="vInt" maxlength="900" placeholder="Unas líneas tuyas para abrir">${esc(b?.intro||'')}</textarea>
+  ${L.map(x=>`<div class="fzv" style="margin:12px 0">${x.foto?fzFoto(x):''}${x.txt?`<p class="txt">${esc(x.txt)}</p>`:''}<p class="hint" style="margin:6px 0">${fzCred(x)} · ${FZ_PARTES.find(p=>p[0]===x.parte)?.[1]||''} · ${fzVotos(x._id)} votos</p><div class="row"><label class="chk"><input type="checkbox" name="vIn" value="${esc(x._id)}" ${!b||b.items.includes(x._id)?'checked':''}> Sale</label>${x.foto?`<label class="chk"><input type="radio" name="vPort" value="${esc(x._id)}" ${x._id===port?'checked':''}> Portada</label>`:''}<button class="del" type="button" data-del="fanzine/${esc(x._id)}">borrar</button></div></div>`).join('')||'<p class="hint">Todavía no llega nada.</p>'}
+  <button class="btn" type="button" data-fz="previa" data-id="${esc(id)}">Ver cómo queda</button><button class="btn fzneg" type="submit">${z?'Guardar cambios':'Publicar fanzine'}</button><p class="hint" id="vH" role="status"></p>
+  ${z?`<button class="del" type="button" data-del="fanzines/${esc(id)}" data-close>quitar este fanzine de la app</button>`:''}</form>`,true);
+}
+function fzArmar(id){
+  const f=$('#fRev'),c=byId[id]||S.fzn.find(z=>z.conc===id),z=S.fzn.find(x=>x.conc===id),items=[...f.querySelectorAll('[name=vIn]:checked')].map(x=>x.value),port=f.querySelector('[name=vPort]:checked')?.value||'';
+  return {conc:id,n:z?.n||Math.max(0,...S.fzn.map(x=>x.n))+1,b:c.b,f:c.f,r:c.r,c:c.c,tit:$('#vTit').value.trim(),intro:$('#vInt').value.trim(),port:items.includes(port)?port:'',items,t:z?.t||Date.now()};
+}
+async function fzPublicar(id){
+  const z=fzArmar(id),h=$('#vH'),nuevo=!S.fzn.some(x=>x.conc===id);if(!z.items.length){h.textContent='Deja marcada al menos una parte.';return}
+  h.textContent='Publicando . . .';
+  try{await db.doc('fanzines/'+id).set(z);fzBorr=null;let m='Fanzine publicado';
+    if(nuevo&&webAuth?.fanzineSalio){try{const r=await webAuth.fanzineSalio(id);m+=`. Avisamos a ${r.enviados} celulares`}catch(e){m+=', pero no se pudo mandar el aviso'}}
+    closeSheets();toast(m)}catch(err){h.textContent='No se pudo publicar: '+(err.message||err)}
+}
+
+/* read an issue */
+function fzVer(id,borr){
+  const z=borr||S.fzn.find(x=>x.conc===id);if(!z)return;openItem=null;fzVista=[borr?'previa':'ver',id];
+  const L=fzItems(z),p=fzTapa(z,L),F=L.filter(x=>x.foto&&x!==p),T=L.filter(x=>x.txt),mio=L.find(x=>x.uid===me);
+  const N=[...new Map(L.filter(x=>x.nick&&x.nick!=='Anónimo').map(x=>[x.uid,x])).values()],an=L.length-N.length;
+  sheet(`${fzCab('Fanzine N° '+fzNum(z.n))}<div class="fzr"><div class="cab"><img src="icon-192.png" alt="Frozen Rites" width="48" height="48" style="border-radius:50%"><span style="text-align:right">Fanzine de la tocata<br>N° ${fzNum(z.n)}</span></div>
+  <h2>${esc(z.b)}</h2><p style="margin:6px 0 0">${fecha(z)} · ${esc(venue(z))}</p>
+  ${p?`<div class="port">${fzFoto(p)}<p>Portada: foto de ${fzCred(p)}</p></div>`:''}
+  ${T.length||z.intro?`<div class="cro"><h3>${esc(z.tit||'La crónica del público')}</h3>${z.intro?`<p class="int">${lw(z.intro)}</p>`:''}${FZ_PARTES.map(([k,n])=>{const Q=T.filter(x=>x.parte===k);return Q.length?`<h4>${n}</h4>${Q.map(x=>`<blockquote class="par">${esc(x.txt)}<cite>${fzCred(x)}</cite>${modBtns('fanzine/'+x._id,x)?`<span class="noimp">${modBtns('fanzine/'+x._id,x)}</span>`:''}</blockquote>`).join('')}`:''}).join('')}</div>`:''}
+  ${F.length?`<div class="fotos">${F.map(x=>`<figure>${fzFoto(x)}<figcaption>Foto: ${fzCred(x)}${modBtns('fanzine/'+x._id,x)?`<span class="noimp"><br>${modBtns('fanzine/'+x._id,x)}</span>`:''}</figcaption></figure>`).join('')}</div>`:''}
+  <div class="cro"><h3>Hecho por</h3><p style="margin:8px 0 0">${N.map(fzCred).join(', ')}${an?`${N.length?' y ':''}${an} ${an===1?'persona anónima':'personas anónimas'}`:''}</p></div></div>
+  <div class="row pad noimp">${borr?`<button class="btn fzneg" type="button" data-fz="volver" data-id="${esc(id)}">Volver a la revisión</button>`:`${mio?`<button class="btn fzneg" type="button" data-fz="pagina" data-id="${esc(id)}">Compartir mi página</button>`:''}<button class="btn" type="button" data-fz="compartir" data-id="${esc(id)}">Compartir el fanzine</button>${fzNativa()?'':'<button class="btn" type="button" data-fz="imprimir">Imprimir</button>'}${isOwner?`<button class="btn" type="button" data-fz="rev" data-id="${esc(id)}">Editar</button>`:''}`}</div>`,true);
+}
+async function fzCompartir(id){
+  const z=S.fzn.find(x=>x.conc===id),url=APP_URL+'#fz-'+id;
+  try{if(navigator.share){await navigator.share({title:'Fanzine de '+z.b,text:`Fanzine de ${z.b}, hecho por el público.`,url});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('Link copiado')}catch(e){toast(url)}
+}
+
+/* my own page: a 1080x1920 image with my photo or my words, and my credit */
+function fzLineas(x,t,w){const L=[];for(const p of t.split('\n')){let l='';for(let q of p.split(' ')){while(x.measureText(q).width>w){let k=q.length;while(k>1&&x.measureText(q.slice(0,k)).width>w)k--;if(l){L.push(l);l=''}L.push(q.slice(0,k));q=q.slice(k)}const n=l?l+' '+q:q;if(x.measureText(n).width>w){L.push(l);l=q}else l=n}L.push(l)}return L}
+const fzCarga=async u=>{const i=new Image();i.crossOrigin='anonymous';i.src=u;await i.decode();return i};
+async function fzImagen(z,m){
+  await Promise.all(['Germania One','Special Elite'].map(f=>document.fonts.load(`400 60px "${f}"`))).catch(()=>{});
+  const W=1080,H=1920,M=84,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const G=n=>x.font=`400 ${n}px "Germania One",serif`,E=n=>x.font=`400 ${n}px "Special Elite",monospace`,claro='#e6e4df';
+  x.fillStyle='#141413';x.fillRect(0,0,W,H);x.textBaseline='top';
+  const lg=await fzCarga('icon-192.png');
+  x.save();x.beginPath();x.arc(M+60,210,60,0,7);x.clip();x.drawImage(lg,M,150,120,120);x.restore();
+  x.fillStyle=claro;E(42);x.textAlign='right';x.fillText('Fanzine N° '+fzNum(z.n),W-M,192);x.textAlign='left';
+  let n=140;G(n);let T=fzLineas(x,z.b,W-2*M);while((T.length>2||T.some(l=>!l))&&n>64){n-=8;G(n);T=fzLineas(x,z.b,W-2*M)}
+  let y=330;for(const l of T.slice(0,3)){x.fillText(l,M,y);y+=n*1.02}
+  E(38);y+=18;for(const l of fzLineas(x,`${fecha(z)} · ${venue(z)}`,W-2*M)){x.fillText(l,M,y);y+=50}
+  y+=40;const fin=1500,alto=fin-y;
+  if(m.foto){
+    const bm=await fzCarga(blob(m.foto)),w=W-2*M,s=Math.min(w/bm.width,alto/bm.height),dw=Math.round(bm.width*s),dh=Math.round(bm.height*s),dx=Math.round((W-dw)/2);
+    x.drawImage(bm,dx,y,dw,dh);const d=x.getImageData(dx,y,dw,dh),a=d.data;
+    for(let i=0;i<a.length;i+=4){const g=(a[i]*.3+a[i+1]*.59+a[i+2]*.11-128)*1.35+128+(Math.random()-.5)*26;a[i]=g;a[i+1]=g;a[i+2]=g*.97}
+    x.putImageData(d,dx,y);x.strokeStyle=claro;x.lineWidth=5;x.strokeRect(dx,y,dw,dh);y+=dh+44;
+  }else{
+    let k=66;E(k);let L=fzLineas(x,m.txt,W-2*M);while(L.length*k*1.35>alto&&k>30){k-=3;E(k);L=fzLineas(x,m.txt,W-2*M)}
+    for(const l of L){x.fillText(l,M,y);y+=k*1.35}y+=44;
+  }
+  E(46);x.fillText((m.foto?'Foto: ':'Por ')+(m.nick||'Anónimo'),M,y);if(fzIg(m.ig))x.fillText('@'+fzIg(m.ig),M,y+62);
+  return new Promise((ok,mal)=>cv.toBlob(b=>b?ok(b):mal(new Error('sin imagen')),'image/jpeg',.9));
+}
+async function fzPagina(id){
+  const z=S.fzn.find(x=>x.conc===id),m=z&&fzItems(z).find(x=>x.uid===me);if(!m)return;fzVista=['pagina',id];fzPag=null;
+  sheet(`${fzCab('Tu página')}<p class="pad" id="zpH" style="margin:0;text-align:center" role="status">Armando tu página . . .</p><div id="zpB"></div>`,true);
+  try{const b=await fzImagen(z,m);if(fzVista?.[0]!=='pagina')return;fzPag={archivo:new File([b],'fanzine-frozen-rites.jpg',{type:'image/jpeg'}),url:URL.createObjectURL(b)};
+    $('#zpH').remove();$('#zpB').innerHTML=`<img class="fzmi" src="${fzPag.url}" alt="Tu página del fanzine de ${esc(z.b)}"><div class="row pad" style="justify-content:center"><button class="btn fzneg" type="button" data-fz="mandapag">Compartir mi página</button><button class="btn" type="button" data-fz="ver" data-id="${esc(id)}">Ver el fanzine completo</button></div>`;
+  }catch(e){if($('#zpH'))$('#zpH').textContent='No se pudo armar tu página. Revisa tu conexión e intenta de nuevo.'}
+}
+async function fzMandaPag(){
+  if(!fzPag)return;const f=fzPag.archivo;
+  try{
+    if(window.frNativa?.compartirImagen){await window.frNativa.compartirImagen(f);return}
+    if(!fzNativa()&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}
+  }catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=fzPag.url;a.download=f.name;a.click();toast('Imagen guardada');
+}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fz]');if(!b)return;const id=b.dataset.id;
+  ({form:()=>fzForm(id),sacar:()=>fzSacar(b),votar:()=>fzVotar(id),voto:()=>fzVoto(id,b.dataset.p),rev:()=>{fzBorr=null;fzRev(id)},previa:()=>{fzBorr=fzArmar(id);fzVer(id,fzBorr)},volver:()=>fzRev(id),ver:()=>fzVer(id),
+    pagina:()=>fzPagina(id),mandapag:fzMandaPag,compartir:()=>fzCompartir(id),imprimir:()=>{document.body.classList.add('fzprint');for(const i of document.querySelectorAll('.fzr img'))i.loading='eager';print();document.body.classList.remove('fzprint')}})[b.dataset.fz]?.()});
+$('#sIn').addEventListener('change',e=>{
+  if(e.target.id==='zFile'){fzFile=e.target.files[0]||null;if(fzFile){$('#zPrev').src=URL.createObjectURL(fzFile);$('#zPrev').style.display='block';$('#zDrop').textContent='Cambiar foto'}}
+  if(e.target.name==='zParte')$('#zTxt').placeholder=FZ_PARTES.find(p=>p[0]===e.target.value)[2];
+  if(e.target.id==='zAnon')for(const i of [$('#zNick'),$('#zIg')])i.disabled=e.target.checked;
+});
+$('#sIn').addEventListener('submit',e=>{if(e.target.id==='fFz'){e.preventDefault();fzMandar(e.target)}if(e.target.id==='fRev'){e.preventDefault();fzPublicar(e.target.dataset.id)}});
+
+/* links like #fz-<concert>: open the issue or, while parts are being received, the form */
+function fzHash(){const m=location.hash.match(/^#fz-(c-[a-z0-9-]+)$/);if(!m)return false;go('comunidad');fzPend=m[1];fzIr();return true}
+function fzIr(){if(!fzPend||!fzCargado.fz||!fzCargado.fzn)return;const id=fzPend;fzPend='';history.replaceState(history.state,'','#comunidad');
+  if(S.fzn.some(z=>z.conc===id))fzVer(id);else if(byId[id]&&fzAbierta(byId[id]))fzForm(id)}
+function fzCambio(){renderFz();if(fzVista?.[0]==='votar'&&$('#sheet').classList.contains('on')&&$('#sIn .fzv'))fzVotar(fzVista[1],true)}
 
 /* aliados y opiniones */
 let aliI=0;
@@ -989,7 +1203,8 @@ $('#avOn').addEventListener('click',async()=>{const t=[...$('#avTemas').querySel
   $('#avHint').textContent='Activando . . .';try{await webAuth.push.enable(t);toast('Avisos activados');renderAv()}catch(e){$('#avHint').textContent='No se pudo: '+(e.message||e)}});
 $('#avOff').addEventListener('click',async()=>{try{await webAuth.push.disable();$('#avOn').textContent='Activar avisos';$('#avOff').hidden=true;$('#avHint').textContent='Avisos desactivados.'}catch(e){}});
 
-renderHero();renderList();renderFeed();renderPoll();renderNews();
+renderHero();renderList();renderFeed();renderPoll();renderNews();renderFz();
+fzHash()||go(location.hash.slice(1)||'agenda');
 
 /* conexión */
 (async()=>{
@@ -1001,7 +1216,7 @@ renderHero();renderList();renderFeed();renderPoll();renderNews();
   db=d;assets=a;rawMe=String(await u.id());me=rawMe.replace(/[^A-Za-z0-9_-]/g,'_');isOwner=(await u.isOwner?.())??false;
   const live=(col,key,fn)=>db.collection(col).onSnapshot(s=>{S[key]=s.docs.map(x=>({...x.data(),_id:x.id}));fn()},()=>{});
   live('comentarios','com',()=>{renderCm();renderList()});
-  live('voy','voy',()=>{renderList();renderVoyAdm();if(isOwner)renderOwn();if(openItem&&$('#bVoy')){$('#bVoy').setAttribute('aria-pressed',iVoy(openItem));$('#bVoy').textContent=iVoy(openItem)?'Voy ✓':'Voy';$('#voyN').textContent=`${countVoy(openItem)} personas de la comunidad van`}});
+  live('voy','voy',()=>{renderList();renderVoyAdm();if(isOwner)renderOwn();if(openItem&&$('#bVoy')){$('#bVoy').setAttribute('aria-pressed',iVoy(openItem));$('#bVoy').textContent=iVoy(openItem)?'Voy ✓':'Voy';$('#voyN').textContent=`${countVoy(openItem)} personas de la comunidad van`;$('#voyQ').textContent=fzVoyTxt(openItem)}});
   live('historias','posts',renderFeed);
   live('likes','likes',renderFeed);
   live('votos','votos',renderPoll);
@@ -1009,6 +1224,8 @@ renderHero();renderList();renderFeed();renderPoll();renderNews();
   live('lugares','lugares',renderLug);
   live('aliados','aliados',()=>{renderAli();renderOwn()});
   live('noticias','noticias',renderNews);live('rituales','rituales',renderRit);
+  live('fanzine','fz',()=>{fzCargado.fz=true;fzCambio();fzIr()});live('fanvotos','fzv',fzCambio);
+  live('fanzines','fzn',()=>{fzCargado.fzn=true;renderFz();fzIr()});
   renderOwn();renderAdm();renderNAdm();renderAv();
   renderFeed();renderPoll();
 })();
