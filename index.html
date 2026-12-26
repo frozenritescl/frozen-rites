@@ -106,6 +106,7 @@ fieldset.vis{border:0;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap
 .blk{margin:6px 16px 14px;padding:12px;border:1px dashed #444}
 .blk h4{margin:0 0 8px;font-family:"Pirata One";font-weight:400;font-size:24px}
 .blk .row .btn{flex:1 1 auto}
+.ytb{margin:0 0 8px}.ytb iframe{display:block;border:0;width:100%;aspect-ratio:16/9;min-height:200px;background:#000}
 .spb{margin:0 0 8px;height:152px;border-radius:12px;background:#282828;color:#bbb;display:flex;align-items:center;justify-content:center;font-size:14px}.spb iframe{display:block;border:0;border-radius:12px}
 .lug{padding:8px 0;border-top:1px dashed #333}
 .lug b{font-family:"Special Elite";font-weight:400}
@@ -363,7 +364,7 @@ a.wl{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weig
   <input class="search" id="q" type="search" placeholder="Busca banda, recinto o ciudad" aria-label="Buscar conciertos">
   <div class="chips" id="chips" role="group" aria-label="Filtrar por estilo"></div>
   <div id="list"></div>
-  <div class="box" style="margin-top:18px"><h3>¿Qué le falta a la app?</h3><p style="margin:6px 0 10px">Es una versión de prueba. Cuéntanos qué te sirve y qué no.</p><a class="btn red" href="#tiendas" id="goOp">Danos tu opinión</a></div>
+  <div class="box" style="margin-top:18px"><h3>¿Qué le falta a la app?</h3><p style="margin:6px 0 10px"><span class="solo-web">Es una versión de prueba.</span> Cuéntanos qué te sirve y qué no.</p><a class="btn red" href="#tiendas" id="goOp">Danos tu opinión</a></div>
   <p class="hint pad">Datos verificados por Frozen Rites al 14 de diciembre de 2026. Lo que dice "Por confirmar" todavía no aparece en la ticketera. <a href="https://frozenritescl.github.io/frozen-rites/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a href="https://frozenritescl.github.io/frozen-rites/terminos.html" target="_blank" rel="noopener">Términos y reglas de la comunidad</a>.</p>
 </section>
 
@@ -417,7 +418,7 @@ a.wl{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weig
 <section data-v="tiendas">
   <div class="sh"><h2>Concursos y tiendas</h2></div>
   <div class="box" id="opBox">
-    <span class="ribbon">Versión de prueba</span>
+    <span class="ribbon solo-web">Versión de prueba</span>
     <h3>Danos tu opinión</h3>
     <p class="hint" style="margin:6px 0 0">Tres preguntas cortas. Solo las lee Frozen Rites.</p>
     <form class="f" id="fOp" style="padding:10px 0 0">
@@ -437,7 +438,7 @@ a.wl{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weig
     <div class="poll" id="poll"></div>
     <p class="hint" id="pollN"></p>
   </div>
-  <div class="box">
+  <div class="box solo-web">
     <span class="ribbon">Concurso de prueba</span>
     <h3>Sorteo: 2 entradas</h3>
     <p style="margin:6px 0">Así se vería un sorteo con una tienda aliada. Para participar: responde la pregunta y deja tu apodo.</p>
@@ -448,7 +449,7 @@ a.wl{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weig
       <p class="hint" id="cHint">Es una prueba: no hay premio real todavía.</p>
     </form>
   </div>
-  <div class="box">
+  <div class="box solo-web">
     <span class="ribbon">Tiendas aliadas</span>
     <h3>Su tienda acá</h3>
     <p class="hint" style="margin:6px 0 4px">Espacios de ejemplo. Cuando se sume una tienda, aparece con su logo, descuento para la comunidad y enlace.</p>
@@ -487,7 +488,8 @@ a.wl{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weig
   <label class="chk"><input type="radio" name="vis" value="anon"> Como Anónimo</label></fieldset>
   <button class="btn red" type="submit">Guardar</button><p class="hint" id="nkH"></p></form>
   <div id="ctaBox"></div>
-  <p class="hint" style="margin:0;padding:0 16px"><a href="https://frozenritescl.github.io/frozen-rites/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a href="https://frozenritescl.github.io/frozen-rites/terminos.html" target="_blank" rel="noopener">Términos y reglas</a> · <a href="https://frozenritescl.github.io/frozen-rites/borrar-cuenta.html" target="_blank" rel="noopener">Cómo borrar tu cuenta</a></p>
+  <div id="blqBox"></div>
+  <p class="hint" style="margin:0;padding:0 16px"><a href="https://frozenritescl.github.io/frozen-rites/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a href="https://frozenritescl.github.io/frozen-rites/terminos.html" target="_blank" rel="noopener">Términos y reglas</a> · <a href="https://frozenritescl.github.io/frozen-rites/borrar-cuenta.html" target="_blank" rel="noopener">Cómo borrar tu cuenta</a> · <a href="mailto:frozenritescl@gmail.com">Escríbenos</a></p>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -508,6 +510,8 @@ const DIA=['dom','lun','mar','mié','jue','vie','sáb'];
 const PC='Por confirmar';
 const pd=f=>{const[a,m,d]=f.split('-').map(Number);return new Date(a,m-1,d)};
 const today=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})();
+/* newer agenda kept by the iPhone / Android app */
+if(window.frDatos)Object.assign(DATA,window.frDatos);
 const cs=DATA.cs.filter(c=>pd(c.f)>=today);
 const byId=Object.fromEntries(DATA.cs.map(c=>[c.id,c]));
 let RS=DATA.rs.slice();let rById=Object.fromEntries(RS.map(r=>['r'+r.n,r]));
@@ -608,7 +612,7 @@ $('#hBtns').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if
 /* hoja de detalle */
 let openItem=null;
 function sheet(html,paper){const s=$('#sheet');$('#sIn').innerHTML=html;s.classList.toggle('paper',!!paper);s.classList.add('on');$('#sIn').scrollTop=0;document.body.style.overflow='hidden';syncBack()}
-function closeSheets(){stopSp();for(const s of document.querySelectorAll('.sheet'))s.classList.remove('on');document.body.style.overflow='';openItem=null;syncBack()}
+function closeSheets(){stopSp();stopYt();for(const s of document.querySelectorAll('.sheet'))s.classList.remove('on');document.body.style.overflow='';openItem=null;syncBack()}
 /* Phone back button: every open sheet owns one history entry (state.hoja = how many are open), so "back" closes the top sheet
    instead of leaving the app. After opening or closing a sheet, call syncBack() to add or drop the entries. */
 let backPend=false;
@@ -623,6 +627,13 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.tar
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 
 let BLQ=new Set((()=>{try{return JSON.parse(localStorage.getItem('fr-bloq')||'[]')}catch(e){return[]}})());
+const saveBlq=()=>{try{localStorage.setItem('fr-bloq',JSON.stringify([...BLQ]))}catch(e){}};
+/* people blocked on the server, listed in the account sheet so they can be unblocked */
+async function renderBlq(){const el=$('#blqBox');if(!el)return;const L=await webAuth?.bloqueos?.lista().catch(()=>null);
+  el.innerHTML=L?.length?`<div class="blk"><h4>Personas bloqueadas</h4>${L.map(x=>`<p style="margin:4px 0">${esc(x.nick)} <button class="del" type="button" data-unblk="${esc(x.bloqueado)}">desbloquear</button></p>`).join('')}</div>`:''}
+async function syncBlq(){const B=webAuth?.bloqueos;if(!B)return;const L=await B.lista().catch(()=>null);if(!L)return;
+  const on=new Set(L.map(x=>x.bloqueado));for(const u of BLQ)if(!on.has(u))await B.poner(u,'Anónimo').catch(()=>{});
+  for(const u of on)BLQ.add(u);saveBlq();renderCm();renderFeed()}
 function modBtns(ref,x){return (x.uid&&x.uid!==me&&!isOwner)?` <button class="del" type="button" data-rep="${esc(ref)}" data-ru="${esc(x.uid)}">reportar</button> <button class="del" type="button" data-blk="${esc(x.uid)}">ocultar a esta persona</button>`:''}
 function cmBlock(id){return `<div class="cm"><h3>Comentarios</h3><div id="cmList"></div><form class="f" id="fCm" style="padding:8px 0 0"><textarea id="cmTxt" maxlength="500" placeholder="${db?'Escribe algo . . .':'Los comentarios llegan muy pronto'}" aria-label="Comentario"></textarea><button class="btn red" type="submit">Comentar</button><p class="hint dimp" style="margin:0">Al comentar aceptas las <a href="https://frozenritescl.github.io/frozen-rites/terminos.html" target="_blank" rel="noopener">reglas de la comunidad</a>.</p><p class="hint dimp" id="cmHint"></p></form></div>`}
 function renderCm(){
@@ -642,8 +653,9 @@ function openC(id){
   <details class="calm"><summary class="btn">Agregar al calendario</summary><div class="row" style="margin-top:8px">
   <a class="btn sm" href="${esc(gcal(c))}">Google Calendar</a>
   <a class="btn sm" href="${esc(ocal(c))}">Outlook</a>
-  <a class="btn sm" href="${esc(icsUrl(c))}" download="${esc(c.id)}-frozen-rites.ics">Apple / otro</a></div></details>
+  <a class="btn sm" href="${esc(icsUrl(c))}" data-ics="${esc(c.id)}" download="${esc(c.id)}-frozen-rites.ics">Apple / otro</a></div></details>
   <button class="btn" type="button" id="bVoy" aria-pressed="${iVoy(id)}">${iVoy(id)?'Voy ✓':'Voy'}</button></div>
+  ${window.frNativa?.recordatorio?.(c)||''}
   <p class="hint pad" style="padding-top:0" id="voyN">${countVoy(id)} personas de la comunidad van</p>
   <div id="voyAdm"></div>
   ${extras(c,'ir')}
@@ -698,6 +710,21 @@ const spOk=()=>!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Cap
 const sinPar=b=>b.replace(/\s*\([^)]*\)/g,'').trim();
 const invitadas=c=>(c.i||'').split(',').map(x=>sinPar(x).replace(/\s+y más$/,'')).filter(spId);
 const spBox=b=>spOk()&&spId(b)?`<div class="spb" data-sp="${esc(b)}">Spotify</div>`:'';
+const spIr=b=>!spOk()&&spId(b)&&!ytDe(b)?`<p style="margin:0 0 8px"><a class="btn red" href="https://open.spotify.com/artist/${spId(b)}">Escuchar en Spotify</a></p>`:'';
+/* Official video per band, only for the Android app, which cannot show Spotify's player. Each one checked by hand: channel of the band
+   or its label, and embedding allowed. YouTube asks the app to identify itself (server.hostname in nativa/capacitor.config.json),
+   and the iPhone web view cannot, so the iPhone keeps the Spotify button. */
+const YOUTUBE={"Critical Fear":["eTki0FRIMPs","Legions"],"Avatar":["zKe8jze56Vg","Hail the Apocalypse"],"Geoff Tate":["gQV4HlcVr9w","Power"],"Hellripper":["yQpB78zs138","Hunderprest"],"Melvins":["3RMmIJn_4FA","Honey Bucket"],"Boris":["bREC4gvH5Gw","Pink"],"Osees":["HZeOw5yzMzI","Funeral Solution"],"Uli Jon Roth":["5UgaW0MVqVw","Virgin Killer"],"Evergreen Terrace":["LW5QkmoR6Dk","Chaney Can't Quite Riff..."],"Urgehal":["CVMyRMcQXIs","The Iron Children"],"Clouds":["h1ZTh147OQM","Empty Hearts"],"Mar de Grises":["7ofI_ysqtMU","Shining Human Skin"],"Warlock Corpse":["9W3vj1pN9eY","Black Throne"],"Galneryus":["nsi9HEmZl9Y","Angel of Salvation"],"Biohazard":["9n-XnSoAneU","Punishment"],"Hirax":["OOHk-9cJMYU","Hellion Rising"],"Alcest":["Tn7wvu8R4Wk","Protection"],"Saor":["gsUqVnSQucM","Beyond the Wall"],"Chelsea Wolfe":["49MYJkEazIg","Feral Love"],"Eleine":["eKYHfQuBHFg","We Shall Remain"],"Antimatter":["9ksLDA2CrxY","Epitaph"],"Cavalera":["qCMz704soB4","Escape to the Void"],"Epica":["sTbk3SfUq9Q","Abyss of Time"],"Rhapsody":["nE7pz87rASo","Emerald Sword"],"Motionless in White":["B3faYe5V4Sk","Voices"],"Overkill":["3AnXxcqWv1o","Bring Me the Night"],"Sabïre":["UmRSGr0JIBY","Rise to the Top"],"Mägo de Oz":["xvVLWSsKjkI","Fiesta pagana 2.0"],"Arch Enemy":["mjF1rmSV1dM","The Eagle Flies Alone"],"Jelusick":["071Da4yicWA","Acid Rain"],"Acid King":["B76JnaGKXKk","Destination Psych / Beyond Vision"],"Pretty Boy Floyd":["z2drjRXFlO8","Feel the Heat"],"Edu Falaschi":["dcwDLOiSvLI","The Ancestry"],"Vomitory":["DRLygJjEC5g","Regorge in the Morgue"],"Saurom":["DXziqv07mx8","Cuando nadie nos ve"],"Lacuna Coil":["4wfRHPsRGkk","Heaven's a Lie"],"Kanonenfieber":["HSgdeel18qc","Der Füsilier I"],"Till Lindemann":["GbfeH6Q8PzY","Ich hasse Kinder"],"HammerFall":["vAtBVRFD_Zg","Hearts on Fire"],"Floor Jansen":["RAnIRd39Pr8","Me Without You"],"Emperor":["yac_JCY55po","I Am the Black Wizards"],"Beast in Black":["2N4tXf3Ensw","Blind and Frozen"],"KK's Priest":["cqOZJAZR1XM","Hellfire Thunderbolt"],"King Diamond":["TJH0eBtnbcs","Welcome Home"],"Amon Amarth":["edBYB1VCV0k","Twilight of the Thunder God"],"The Ocean Collective":["iZ83joKMyUs","Bathyalpelagic II: The Wish in Dreams"],"Lörihen":["4ZOBRxl5U_4","Libertad"],"Soen":["qLSh0E0Rikc","Lotus"],"Rhapsody of Fire":["__6VtmQxsg0","Into the Legend"],"Masterplan":["nlb0yZIXvgs","Chase the Light"],"Ill Niño":["rNH4IdCJZf8","How Can I Live"],"Royal Hunt":["6Tn4ftJGw3I","Ride into the Sunset"],"Tarja":["wbeQVzXvtok","I Walk Alone"],"Within Temptation":["lWNOLqs1IPQ","Ice Queen"],"Equilibrium":["Yom8nNqmxvQ","Blut im Auge"],"White Lion":["k23W7--8DgQ","Wait"],"Slipknot":["6fVE8kSM43I","Duality"],"Omnium Gatherum":["ubmuUiozKyo","Frontiers"],"Rata Blanca":["51cZsDsVOqc","La leyenda del hada y el mago"],"Frankie and the Witch Fingers":["Pe8aWbYZSb4","Cavehead"],"Weight of Emptiness":["4SQ57c3qiLs","Defrosting"],"Bosque de Hualles":["VUphkPXUq8o","Agreste"],"Terror Society":["0KA6gDuyAcM","Hypocrite"],"Alissa White-Gluz":["T21hSKREXGk","Checkmate"],"Mortiis":["88tqXZBs3KI","Parasite God"],"Metal Church":["X23RO0LjUk8","F.A.F.O."],"Tailgunner":["nnsTQq_8mR8","Midnight Blitz"],"Stone Temple Pilots":["V5UOC0C0x8Q","Plush"],"Agnostic Front":["j8Ef0ui74JM","Gotta Go"],"Avalanch":["fliJ2bmnYxU","El Peregrino"],"Candlebox":["eu3EuWg2qNI","Far Behind"],"Marilyn Manson":["Ypkv0HeUvTc","The Beautiful People"],"Hatebreed":["viD6JMRGbbM","Looking Down the Barrel of Today"],"Mawiza":["xmGW3emx36Y","Wingkawnoam"]};
+const ytDe=b=>window.Capacitor?.getPlatform?.()==='android'&&Object.hasOwn(YOUTUBE,b)?YOUTUBE[b]:null;
+const ytBox=b=>{const y=ytDe(b);return y?`<div class="ytb" data-yt="${esc(b)}"><button class="btn red" type="button">▶ Video: ${esc(y[1])}</button></div>`:''};
+/* YouTube is contacted only after the tap. One video at a time, at least 200x200, nothing on top, and never in the background: their rules */
+function stopYt(){for(const d of document.querySelectorAll('.ytb'))if(d.querySelector('iframe'))d.outerHTML=ytBox(d.dataset.yt)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopYt()});
+document.addEventListener('click',e=>{const d=e.target.closest('.ytb');if(!d||!e.target.closest('button'))return;
+  if(!navigator.onLine){toast('Necesitas conexión para ver el video');return}
+  stopYt();const b=d.dataset.yt,f=document.createElement('iframe');
+  f.src=`https://www.youtube-nocookie.com/embed/${ytDe(b)[0]}?autoplay=1&playsinline=1&fs=0&rel=0&hl=es-419`;
+  f.title='Video de '+b;f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';d.replaceChildren(f)});
 /* Official Spotify player. Each one loads only when the person scrolls to it, so a concert with many bands stays light
    and Spotify gets nothing from who does not reach it (privacidad.html says so). Do not cover, restyle or cut it: their terms forbid it. */
 let spObs=null,spTimer=0,spLast=null;
@@ -714,14 +741,14 @@ function extras(c,part){
   const v=venue(c),ok=v!==PC,place=`${v}, ${c.c}, Chile`;
   const B=bands(c);
   if(part==='musica'){
-    const I=invitadas(c).filter(b=>!B.includes(b)),hay=spOk()&&(I.length||B.some(b=>spId(sinPar(b))));
+    const I=invitadas(c).filter(b=>!B.includes(b)),hay=I.length||B.some(b=>spId(sinPar(b)));
     if(!B.length&&!(hay&&I.length))return '';
-    return `<div class="blk"><h4>Para ir calentando</h4>${B.map(b=>`<p style="margin:6px 0 6px"><b class="gt" style="font-size:20px">${esc(b)}</b></p>${spBox(sinPar(b))}<div class="row" style="margin-bottom:8px">
-  <a class="btn sm" href="https://open.spotify.com/search/${encodeURIComponent(b)}">Spotify</a>
+    return `<div class="blk"><h4>Para ir calentando</h4>${B.map(b=>`<p style="margin:6px 0 6px"><b class="gt" style="font-size:20px">${esc(b)}</b></p>${spBox(sinPar(b))}${ytBox(sinPar(b))}${spIr(sinPar(b))}<div class="row" style="margin-bottom:8px">${spIr(sinPar(b))?'':`
+  <a class="btn sm" href="https://open.spotify.com/${ytDe(sinPar(b))?'artist/'+spId(sinPar(b)):'search/'+encodeURIComponent(b)}">Spotify</a>`}
   <a class="btn sm" href="https://music.youtube.com/search?q=${encodeURIComponent(b)}">YouTube Music</a>
   <a class="btn sm" href="https://music.apple.com/cl/search?term=${encodeURIComponent(b)}">Apple Music</a>
   <a class="btn sm" href="https://www.deezer.com/search/${encodeURIComponent(b)}">Deezer</a>
-  <a class="btn sm" href="https://www.setlist.fm/search?query=${encodeURIComponent(b)}">Último setlist</a></div>`).join('')}${spOk()?I.map(b=>`<p style="margin:10px 0 6px"><b class="gt" style="font-size:18px">${esc(b)}</b></p>${spBox(b)}`).join(''):''}${hay?'<p class="hint dimp" style="margin:8px 0 0">Reproductor oficial de Spotify, que puede usar cookies. Sin tu cuenta de Spotify suenan adelantos cortos.</p>':''}</div>`;
+  <a class="btn sm" href="https://www.setlist.fm/search?query=${encodeURIComponent(b)}">Último setlist</a></div>`).join('')}${I.map(b=>`<p style="margin:10px 0 6px"><b class="gt" style="font-size:18px">${esc(b)}</b></p>${spBox(b)}${ytBox(b)}${spIr(b)}${ytDe(b)?`<div class="row" style="margin-bottom:8px"><a class="btn sm" href="https://open.spotify.com/artist/${spId(b)}">Spotify</a></div>`:''}`).join('')}${[...B.map(sinPar),...I].some(ytDe)?'<p class="hint dimp" style="margin:8px 0 0">Videos de YouTube. Al tocar uno, YouTube recibe tu dirección IP y rigen sus <a href="https://www.youtube.com/t/terms">condiciones</a> y la <a href="https://policies.google.com/privacy?hl=es-419">privacidad de Google</a>.</p>':''}${hay&&spOk()?'<p class="hint dimp" style="margin:8px 0 0">Reproductor oficial de Spotify, que puede usar cookies. Sin tu cuenta de Spotify suenan adelantos cortos.</p>':''}</div>`;
   }
   return `${ok?`<div class="blk"><h4>Cómo llegar</h4><p class="hint" style="margin:0 0 8px">${esc(place)}</p><div class="row">
   <a class="btn sm" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(place)}">Metro y micro</a>
@@ -836,19 +863,19 @@ function renderCuenta(){
   el.innerHTML=`<div class="blk"><h4>Crea tu cuenta o entra</h4><p class="hint" style="margin:0 0 8px">Sin contraseña: te mandamos un código al correo. Así guardas lo que publicas y entras desde cualquier teléfono. Tu correo nunca se muestra. Al crear tu cuenta aceptas los <a href="https://frozenritescl.github.io/frozen-rites/terminos.html" target="_blank" rel="noopener">términos</a> y la <a href="https://frozenritescl.github.io/frozen-rites/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>, y confirmas que tienes 18 años o más.</p>
   ${ctaModo?`<form class="f" id="fCod" style="padding:0"><input id="ctCod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código del correo" aria-label="Código" required><button class="btn red" type="submit">Entrar</button><p class="hint" id="ctH">Te mandamos un correo a ${esc(ctaMail)}. Escribe el código o abre el enlace desde este mismo teléfono. <button class="del" type="button" id="ctBack">cambiar correo</button></p></form>`
   :`<form class="f" id="fMail" style="padding:0"><input type="email" id="ctMail" autocomplete="email" placeholder="tu@correo.cl" aria-label="Correo" required><button class="btn red" type="submit">Recibir código</button><p class="hint" id="ctH"></p></form>`}
-  ${C.google||C.facebook?`<div class="row" style="margin-top:8px">${C.google?`<button class="btn sm" type="button" id="ctG">${LOGO_G}Continuar con Google</button>`:''}${C.facebook?`<button class="btn sm" type="button" id="ctF">Continuar con Facebook</button>`:''}</div>`:''}</div>`;
+  ${C.google||C.facebook||C.apple?`<div class="row" style="margin-top:8px">${C.apple?`<button class="btn sm" type="button" id="ctA">Continuar con Apple</button>`:''}${C.google?`<button class="btn sm" type="button" id="ctG">${LOGO_G}Continuar con Google</button>`:''}${C.facebook?`<button class="btn sm" type="button" id="ctF">Continuar con Facebook</button>`:''}</div>`:''}</div>`;
 }
 $('#ctaBox').addEventListener('submit',async e=>{e.preventDefault();const C=webAuth?.cuenta;if(!C)return;const h=()=>$('#ctH');
   if(e.target.id==='fMail'){const m=$('#ctMail').value.trim();h().textContent='Enviando . . .';try{ctaModo=await C.enviar(m);ctaMail=m;renderCuenta()}catch(err){h().textContent=/rate|limit|seconds/i.test(err.message||'')?'Espera un minuto y vuelve a intentar.':'No se pudo: '+(err.message||err)}}
   if(e.target.id==='fCod'){h().textContent='Revisando . . .';try{await C.verificar(ctaMail,$('#ctCod').value.trim(),ctaModo)}catch(err){h().textContent='Código incorrecto o vencido. Pide uno nuevo.'}}});
 $('#ctaBox').addEventListener('click',async e=>{const C=webAuth?.cuenta;if(!C)return;const id=e.target.id;
   if(id==='ctBack'){ctaModo='';renderCuenta()}
-  if(id==='ctG'||id==='ctF'){try{await C.con(id==='ctG'?'google':'facebook')}catch(err){$('#ctH').textContent='No se pudo: '+(err.message||err)}}
+  if(id==='ctG'||id==='ctF'||id==='ctA'){try{await C.con({ctG:'google',ctF:'facebook',ctA:'apple'}[id])}catch(err){$('#ctH').textContent='No se pudo: '+(err.message||err)}}
   if(id==='ctOut')webAuth.logout();
   if(id==='ctDel'){const b=e.target;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Toca de nuevo para borrar todo';$('#ctH').textContent='Se borran tu cuenta, tus comentarios, fotos, votos y avisos. No se puede deshacer.';return}
     $('#ctH').textContent='Borrando . . .';try{await C.borrar()}catch(err){$('#ctH').textContent='No se pudo: '+(err.message||err)}}});
 
-function openNick(){$('#nick').value=nick;for(const r of document.querySelectorAll('[name=vis]'))r.checked=(r.value==='anon')===anonMode;$('#nkH').textContent='';renderCuenta();$('#nickS').classList.add('on');syncBack()}
+function openNick(){$('#nick').value=nick;for(const r of document.querySelectorAll('[name=vis]'))r.checked=(r.value==='anon')===anonMode;$('#nkH').textContent='';renderCuenta();renderBlq();$('#nickS').classList.add('on');syncBack()}
 $('#bNick').addEventListener('click',openNick);
 $('#fNick').addEventListener('submit',e=>{e.preventDefault();const n=$('#nick').value.trim().slice(0,30);const an=document.querySelector('[name=vis]:checked').value==='anon';if(!n&&!an){$('#nkH').textContent='Escribe un apodo o elige aparecer como Anónimo.';return}nick=n;anonMode=an;store('fr-nick',nick);store('fr-anon',an?'1':'0');showNick();if(db&&me)db.doc('perfiles/'+me).set({nick,anon:an,t:Date.now()}).catch(()=>{});$('#nickS').classList.remove('on');syncBack();toast(an?'Vas a aparecer como Anónimo':'Listo, '+nick)});
 
@@ -906,8 +933,14 @@ document.addEventListener('click',async e=>{
     try{await db.doc('opiniones/'+rawMe+'-r'+Date.now()).set({tipo:'reporte',ref,quien:r.dataset.ru||'',nickR:src.nick||'',txt:String(src.txt||'').slice(0,300),foto:src.foto||'',nick:nick||'',t:Date.now()});r.textContent='reportado';r.disabled=true;toast('Gracias. Frozen Rites lo va a revisar.')}catch(err){toast('No se pudo reportar')}
     return}
   const b=e.target.closest('[data-blk]');
-  if(b){e.preventDefault();e.stopPropagation();BLQ.add(b.dataset.blk);try{localStorage.setItem('fr-bloq',JSON.stringify([...BLQ]))}catch(e){}
-    renderCm();renderFeed();toast('Listo. Ya no verás lo que publique esa persona en este teléfono.')}
+  if(b){e.preventDefault();e.stopPropagation();const u=b.dataset.blk;const x=[...S.com,...S.posts].find(x=>x.uid===u)||{};BLQ.add(u);saveBlq();renderCm();renderFeed();
+    const ok=await webAuth?.bloqueos?.poner(u,x.nick||'Anónimo').catch(()=>false);
+    toast(ok?'Bloqueada. No verás lo que publique, ni esa persona lo tuyo.':'Listo. Ya no verás lo que publique esa persona en este teléfono.')}
+  const q=e.target.closest('[data-unblk]');
+  if(q){e.preventDefault();e.stopPropagation();const u=q.dataset.unblk;try{await webAuth.bloqueos.sacar(u);BLQ.delete(u);saveBlq();renderCm();renderFeed();renderBlq();toast('Desbloqueada')}catch(err){toast('No se pudo desbloquear')}}
+  const z=e.target.closest('[data-susp]');
+  if(z){e.preventDefault();e.stopPropagation();if(z.dataset.ok!=='1'){z.dataset.ok='1';z.textContent='toca de nuevo para suspenderla';return}
+    try{await webAuth.suspender(z.dataset.susp);z.textContent='suspendida';z.disabled=true;toast('Suspendida. Ya no puede publicar.')}catch(err){toast('No se pudo suspender')}}
 },true);
 
 /* aliados y opiniones */
@@ -931,7 +964,7 @@ async function renderOwn(){
   const reps=ops.filter(o=>o.tipo==='reporte');ops=ops.filter(o=>o.tipo!=='reporte');
   const vc=DATA.cs.filter(c=>countVoy(c.id)>0);const VL={};for(const c of vc)VL[c.id]=await voyNames(c.id);
   const voyBox=`<div class="box" style="border-color:#7d0b10"><span class="ribbon">Solo tú ves esto</span><h3>Quiénes van a los conciertos</h3>${vc.length?vc.map(c=>`<details class="lug"><summary><b>${esc(c.b)}</b> <small style="color:var(--dim)">${fecha(c)} · ${VL[c.id].length} van</small></summary><p>${VL[c.id].map(x=>esc(x.n)).join(', ')}</p></details>`).join(''):'<p class="hint" style="margin:6px 0">Todavía nadie marcó "Voy" en ningún concierto.</p>'}</div>`;
-  el.innerHTML=`<div class="box" style="border-color:#7d0b10"><span class="ribbon">Solo tú ves esto</span><h3>Reportes (${reps.length})</h3>${reps.length?reps.map(o=>`<div class="lug"><b>${esc(o.nickR||'Anónimo')}</b> <small style="color:var(--dim)">${ago(o.t)} · ${esc(o.ref)}</small><p>${esc(o.txt||'(sin texto)')}</p>${o.foto?'<p>Tiene foto</p>':''}<button class="del" type="button" data-del="${esc(o.ref)}" data-rid="${esc(o._id)}">borrar ese contenido</button> <button class="del" type="button" data-del="opiniones/${esc(o._id)}">descartar reporte</button></div>`).join(''):'<p class="hint">Nadie ha reportado nada.</p>'}</div><div class="box" style="border-color:#7d0b10"><span class="ribbon">Solo tú ves esto</span><h3>Opiniones (${ops.length})</h3>${ops.length?ops.map(o=>`<div class="lug"><b>${esc(o.nick||'Sin apodo')}</b> <small style="color:var(--dim)">${ago(o.t)}</small><p><b>Buscó:</b> ${esc(o.p1||'-')}</p><p><b>Le faltó:</b> ${esc(o.p2||'-')}</p><p><b>¿La tendría?</b> ${esc(o.p3||'-')}</p></div>`).join(''):'<p class="hint">Todavía no llegan.</p>'}
+  el.innerHTML=`<div class="box" style="border-color:#7d0b10"><span class="ribbon">Solo tú ves esto</span><h3>Reportes (${reps.length})</h3>${reps.length?reps.map(o=>`<div class="lug"><b>${esc(o.nickR||'Anónimo')}</b> <small style="color:var(--dim)">${ago(o.t)} · ${esc(o.ref)}</small><p>${esc(o.txt||'(sin texto)')}</p>${o.foto?'<p>Tiene foto</p>':''}<button class="del" type="button" data-del="${esc(o.ref)}" data-rid="${esc(o._id)}">borrar ese contenido</button> <button class="del" type="button" data-del="opiniones/${esc(o._id)}">descartar reporte</button>${o.quien&&webAuth?.suspender?` <button class="del" type="button" data-susp="${esc(o.quien)}">suspender a esta persona</button>`:''}</div>`).join(''):'<p class="hint">Nadie ha reportado nada.</p>'}</div><div class="box" style="border-color:#7d0b10"><span class="ribbon">Solo tú ves esto</span><h3>Opiniones (${ops.length})</h3>${ops.length?ops.map(o=>`<div class="lug"><b>${esc(o.nick||'Sin apodo')}</b> <small style="color:var(--dim)">${ago(o.t)}</small><p><b>Buscó:</b> ${esc(o.p1||'-')}</p><p><b>Le faltó:</b> ${esc(o.p2||'-')}</p><p><b>¿La tendría?</b> ${esc(o.p3||'-')}</p></div>`).join(''):'<p class="hint">Todavía no llegan.</p>'}
   <button class="btn sm" type="button" id="opRef" style="margin-top:8px">Actualizar</button></div>
   ${voyBox}
   <div class="box" style="border-color:#7d0b10"><span class="ribbon">Solo tú ves esto</span><h3>Aliados en la agenda</h3><p class="hint" style="margin:6px 0">Aparecen bajo la próxima tocata y van rotando.</p>
@@ -981,6 +1014,7 @@ $('#nAdm').addEventListener('submit',async e=>{e.preventDefault();
 });
 /* avisos */
 async function renderAv(){
+  if(window.frNativa&&!webAuth?.push?.supported()){window.frNativa.avisos($('#avBox'));return}
   const P=webAuth?.push;const box=$('#avBox');if(!P||!P.supported()){box.hidden=!!(P===undefined);if(P&&!P.supported()){box.hidden=false;$('#avOn').hidden=true;$('#avHint').textContent=/iPhone|iPad/.test(navigator.userAgent)?'En iPhone, primero agrega la app a tu inicio (Compartir → Agregar a inicio) y ábrela desde ahí.':'Tu navegador no permite avisos.'}return}
   box.hidden=false;let cur=null;try{cur=await P.current()}catch(e){}
   if(cur){for(const c of $('#avTemas').querySelectorAll('input'))c.checked=cur.includes(c.value);$('#avOn').textContent='Guardar preferencias';$('#avOff').hidden=false;$('#avHint').textContent='Avisos activados.'}
@@ -1009,7 +1043,7 @@ renderHero();renderList();renderFeed();renderPoll();renderNews();
   live('lugares','lugares',renderLug);
   live('aliados','aliados',()=>{renderAli();renderOwn()});
   live('noticias','noticias',renderNews);live('rituales','rituales',renderRit);
-  renderOwn();renderAdm();renderNAdm();renderAv();
+  renderOwn();renderAdm();renderNAdm();renderAv();syncBlq();
   renderFeed();renderPoll();
 })();
 }

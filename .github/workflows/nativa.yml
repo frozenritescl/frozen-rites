@@ -1,0 +1,111 @@
+# Builds and tests the iPhone / Android app (nativa/). It never publishes, signs or touches the live app.
+name: App nativa (pruebas)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['nativa/**', 'supabase/**', 'supabase.sql', 'index.html', 'supa.js', 'config.js', '.github/workflows/nativa.yml']
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: nativa
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    concurrency: { group: 'nativa-pruebas-${{ github.ref }}', cancel-in-progress: true }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: nativa/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - name: Envío de avisos, con un Firebase simulado
+        working-directory: .
+        run: npx --yes deno@2 test --no-lock --allow-all --check supabase/pruebas/avisos.test.ts
+      - name: Reglas de moderación en una base de datos de prueba
+        working-directory: .
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createdb fr
+          cat supabase/pruebas/base.sql supabase.sql supabase/moderacion.sql supabase/moderacion.sql supabase/pruebas/moderacion.test.sql |
+            sudo -u postgres psql -d fr -v ON_ERROR_STOP=1 -q -t
+      - name: La página publicada se puede leer desde la app
+        run: |
+          curl -fsSI -H 'Origin: capacitor://localhost' https://frozenritescl.github.io/frozen-rites/index.html | grep -i 'access-control-allow-origin: \*'
+
+  android:
+    runs-on: ubuntu-latest
+    concurrency: { group: 'nativa-android-${{ github.ref }}', cancel-in-progress: true }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: nativa/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle, cache-dependency-path: 'nativa/android/**/*.gradle' }
+      - run: npm ci
+      - name: Preparar, sin conexión a la comunidad real
+        run: |
+          npm run web
+          echo 'window.FR_CONFIG = {};' > www/config.js
+          npx cap sync android
+      - name: Compilar
+        working-directory: nativa/android
+        run: ./gradlew --no-daemon assembleDebug bundleRelease
+      - name: Compilar la app actual, para probar la actualización
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+      - name: Permitir el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Instalar y abrir en un Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash nativa/scripts/probar-android.sh
+
+  # The app to try on a real phone, next to the store one. Unsigned: it is signed elsewhere, so no key lives here.
+  instalador:
+    runs-on: ubuntu-latest
+    concurrency: { group: 'nativa-instalador-${{ github.ref }}', cancel-in-progress: true }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: nativa/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle, cache-dependency-path: 'nativa/android/**/*.gradle' }
+      - run: npm ci
+      - run: npm run web && npx cap sync android
+      - name: Compilar
+        working-directory: nativa/android
+        run: ./gradlew --no-daemon assemblePrueba bundleRelease
+      - name: Mostrar el archivo en el registro
+        run: |
+          f=android/app/build/outputs/apk/prueba/app-prueba-unsigned.apk
+          ls -l $f; sha256sum $f
+          echo "APK-INICIO"; base64 -w 3000 $f; echo "APK-FIN"
+      # The bundle for Google Play, also unsigned: Play rejects it until it carries the upload key.
+      - name: Mostrar en el registro el archivo para Google Play
+        run: |
+          f=android/app/build/outputs/bundle/release/app-release.aab
+          ls -l $f; sha256sum $f
+          echo "AAB-INICIO"; base64 -w 3000 $f; echo "AAB-FIN"
+
+  iphone:
+    runs-on: macos-26-intel # The Apple silicon runners had no capacity (21 Dec 2026).
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: nativa/package-lock.json }
+      - run: npm ci
+      - name: Preparar, sin conexión a la comunidad real
+        run: |
+          npm run web
+          echo 'window.FR_CONFIG = {};' > www/config.js
+          npx cap sync ios
+      - name: Compilar, instalar y abrir en un iPhone simulado
+        run: bash scripts/probar-iphone.sh

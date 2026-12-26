@@ -4,11 +4,16 @@
   const cfg = window.FR_CONFIG || {};
   if (!cfg.supabaseUrl || !cfg.supabaseKey) { window.frErr = 'Falta config.js'; return; }
   if (!window.supabase) { window.frErr = 'No cargó la librería de Supabase'; return; }
-  // Linking fails when the Google account, or its email, already belongs to someone here.
-  // The answer comes in the address, and the library may clean it, so it is read first.
+  // Set only inside the iPhone / Android app (nativa/src/nativa.js).
+  const nat = window.frNativa;
+  // Linking fails when the Google / Apple account, or its email, already belongs to someone here.
   const YA_TIENE_CUENTA = ['identity_already_exists', 'email_exists'];
+  // Website: the answer comes in the address, and the library may clean it, so it is read first.
   const vuelta = new URLSearchParams((location.hash || '').slice(1) || location.search).get('error_code');
-  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey,
+    nat ? { auth: { flowType: 'pkce', detectSessionInUrl: false } } : undefined);
+  // Emails always link to the website: a mail app cannot open the address used inside the native app.
+  const webUrl = () => nat ? nat.web : location.origin + location.pathname;
   window.frSupabase = sb;
   window.frBlob = id => sb.storage.from('fotos').getPublicUrl(id).data.publicUrl;
 
@@ -49,11 +54,11 @@
   }
 
   window.frBackend = async function () {
-    const entrar = window.sessionStorage && sessionStorage.getItem('fr-entrar');
+    const entrar = !nat && window.sessionStorage && sessionStorage.getItem('fr-entrar');
     if (entrar) {
       sessionStorage.removeItem('fr-entrar');
       if (YA_TIENE_CUENTA.includes(vuelta)) {
-        const { error } = await sb.auth.signInWithOAuth({ provider: entrar, options: { redirectTo: location.origin + location.pathname } });
+        const { error } = await sb.auth.signInWithOAuth({ provider: entrar, options: { redirectTo: webUrl() } });
         if (!error) return new Promise(() => {}); // the browser is already leaving for that page
       }
     }
@@ -66,6 +71,7 @@
     const uid = session.user.id;
     let admin = false;
     try { const { data } = await sb.from('admins').select('uid').eq('uid', uid).maybeSingle(); admin = !!data; } catch (e) {}
+    const social = !nat || nat.plataforma !== 'ios' || !!cfg.apple;
     return {
       db: { doc, collection },
       user: { id: async () => uid, isOwner: async () => admin, email: session.user.email || '' },
@@ -82,11 +88,13 @@
       cuenta: {
         anonimo: !!session.user.is_anonymous,
         email: session.user.email || '',
-        google: !!cfg.google,
-        facebook: !!cfg.facebook,
+        // App Store rule 4.8: on iPhone, Google and Facebook can only be offered next to Apple.
+        google: !!cfg.google && social,
+        facebook: !!cfg.facebook && social,
+        apple: !!cfg.apple,
         // Paso 1: manda un correo con código (y enlace). Si la sesión es anónima, la convierte en cuenta y conserva lo publicado.
         async enviar(email) {
-          const back = location.origin + location.pathname;
+          const back = webUrl();
           if (session.user.is_anonymous) {
             const r = await sb.auth.updateUser({ email }, { emailRedirectTo: back });
             if (!r.error) return 'nueva';
@@ -102,23 +110,57 @@
           if (error) throw error;
           location.reload();
         },
-        // Google or Facebook. An anonymous session is linked, so what the person already posted stays theirs.
+        // Google, Facebook or Apple. An anonymous session is linked, so what the person already posted stays theirs.
         async con(provider) {
-          const back = location.origin + location.pathname;
-          if (session.user.is_anonymous) sessionStorage.setItem('fr-entrar', provider);
-          const r = session.user.is_anonymous
-            ? await sb.auth.linkIdentity({ provider, options: { redirectTo: back } })
-            : await sb.auth.signInWithOAuth({ provider, options: { redirectTo: back } });
-          if (r.error) throw r.error;
+          const options = nat ? { redirectTo: nat.volver, skipBrowserRedirect: true } : { redirectTo: webUrl() };
+          const abrir = async vincular => {
+            const r = vincular
+              ? await sb.auth.linkIdentity({ provider, options })
+              : await sb.auth.signInWithOAuth({ provider, options });
+            if (r.error) throw r.error;
+            return r.data.url;
+          };
+          if (!nat && session.user.is_anonymous) sessionStorage.setItem('fr-entrar', provider);
+          const url = await abrir(session.user.is_anonymous);
+          if (!nat) return;
+          // Google refuses to sign in inside an app's web view, so the page opens in the phone's browser
+          // and comes back to the app with a one-time code.
+          let v = await nat.login(url);
+          // That Google / Apple account already belongs to someone here: enter it instead of linking it.
+          if (YA_TIENE_CUENTA.includes(v.error_code)) v = await nat.login(await abrir(false));
+          if (!v.code) throw new Error(v.error_description || 'no se completó el inicio de sesión');
+          const { error } = await sb.auth.exchangeCodeForSession(v.code);
+          if (error) throw error;
+          location.reload();
         },
         async conGoogle() { return this.con('google'); },
         async borrar() {
           const r = await sb.functions.invoke('cuenta', { body: { action: 'borrar' } });
           if (r.error) throw r.error;
+          if (nat) await nat.olvidar();
           await sb.auth.signOut(); location.reload();
         }
       },
-      push: {
+      // Needs supabase/moderacion.sql. Without it these calls fail and the block stays on this phone only.
+      bloqueos: {
+        async lista() {
+          const { data, error } = await sb.from('bloqueos').select('bloqueado,nick').order('creado');
+          if (error) throw error; return data;
+        },
+        async poner(bloqueado, nick) {
+          const { error } = await sb.from('bloqueos').upsert({ uid, bloqueado, nick }, { onConflict: 'uid,bloqueado', ignoreDuplicates: true });
+          return !error;
+        },
+        async sacar(bloqueado) {
+          const { error } = await sb.from('bloqueos').delete().eq('uid', uid).eq('bloqueado', bloqueado);
+          if (error) throw error;
+        }
+      },
+      async suspender(quien) {
+        const { error } = await sb.from('suspendidos').upsert({ uid: quien }, { onConflict: 'uid', ignoreDuplicates: true });
+        if (error) throw error;
+      },
+      push: Object.assign({
         supported: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
         async current() {
           const reg = await navigator.serviceWorker.ready; const s = await reg.pushManager.getSubscription();
@@ -159,7 +201,7 @@
           const r = await sb.functions.invoke('avisos', { body: { action: 'send', ...d } });
           if (r.error) throw r.error; return r.data;
         }
-      }
+      }, nat && nat.push(sb, uid))
     };
   };
 })();
