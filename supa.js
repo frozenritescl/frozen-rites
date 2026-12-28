@@ -75,8 +75,13 @@
           const { error } = await sb.storage.from('fotos').upload(name, blob, { contentType: blob.type || 'image/jpeg' });
           if (error) throw error;
           return { id: name };
+        },
+        async borrar(id) {
+          const { error } = await sb.storage.from('fotos').remove([id]);
+          if (error) throw error;
         }
       },
+      async fanzineSalio(conc) { const r = await sb.functions.invoke('avisos-tocata', { body: { action: 'salio', conc } }); if (r.error) throw r.error; return r.data; },
       async logout() { await sb.auth.signOut(); location.reload(); },
       async portada(id) { const r = await sb.functions.invoke('portada', { body: { id } }); if (r.error) throw r.error; return r.data; },
       cuenta: {
