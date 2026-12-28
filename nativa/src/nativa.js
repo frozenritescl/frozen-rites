@@ -229,8 +229,9 @@
     const actual = window.frDatos || extraer([...document.scripts].map(s => s.textContent).join('\n'));
     if (!actual) return;
     const nuevo = await actualizar(actual).catch(() => false);
-    // Do not pull the page away from someone who is already using it: the next start shows the new data.
-    if (nuevo && !tocado) { location.reload(); return; }
+    // Do not pull the page away from someone who is already using it, or who came from a notice that
+    // opened a sheet: the next start shows the new data.
+    if (nuevo && !tocado && !document.querySelector('.sheet.on')) { location.reload(); return; }
     repasar(actual).catch(() => {});
   });
 })();
