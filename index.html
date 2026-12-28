@@ -106,6 +106,7 @@ fieldset.vis{border:0;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap
 .blk{margin:6px 16px 14px;padding:12px;border:1px dashed #444}
 .blk h4{margin:0 0 8px;font-family:"Pirata One";font-weight:400;font-size:24px}
 .blk .row .btn{flex:1 1 auto}
+.ir .btn{flex:1 1 40%}.irV{margin-top:10px}.irV iframe{display:block;border:0;width:100%;height:340px;background:#222}.irV form{display:grid;gap:8px}.irV input{width:100%;min-height:46px;padding:0 12px;background:#111;border:1px solid var(--line);color:var(--ink);font-size:16px;border-radius:2px}.irV .btn{width:100%}.irV .desde{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:14px}.irV .desde button{flex:none;background:none;border:0;min-height:44px;text-decoration:underline;font-size:14px}
 .spb{margin:0 0 8px;height:152px;border-radius:12px;background:#282828;color:#bbb;display:flex;align-items:center;justify-content:center;font-size:14px}.spb iframe{display:block;border:0;border-radius:12px}
 .oir p{margin:6px 0}.oir .gt{font-size:20px}.oir .hint{margin:0}
 .lug{padding:8px 0;border-top:1px dashed #333}
@@ -636,7 +637,7 @@ $('#hBtns').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if
 /* hoja de detalle */
 let openItem=null;
 function sheet(html,paper){const s=$('#sheet');$('#sIn').innerHTML=html;s.classList.toggle('paper',!!paper);s.classList.add('on');$('#sIn').scrollTop=0;document.body.style.overflow='hidden';syncBack()}
-function closeSheets(){stopSp();for(const s of document.querySelectorAll('.sheet'))s.classList.remove('on');document.body.style.overflow='';openItem=null;syncBack()}
+function closeSheets(){stopSp();stopIr();for(const s of document.querySelectorAll('.sheet'))s.classList.remove('on');document.body.style.overflow='';openItem=null;syncBack()}
 /* Phone back button: every open sheet owns one history entry (state.hoja = how many are open), so "back" closes the top sheet
    instead of leaving the app. After opening or closing a sheet, call syncBack() to add or drop the entries. */
 let backPend=false;
@@ -740,6 +741,37 @@ function startSp(){stopSp();const L=document.querySelectorAll('.spb[data-sp]');i
   /* a tap inside a player only shows as focus: when it moves to another band, reload the previous one so two never sound together */
   spTimer=setInterval(()=>{const f=document.activeElement;if(!f||f===spLast||!f.matches('.spb iframe'))return;if(spLast&&spLast.isConnected)loadSp(spLast.parentNode);spLast=f},300)}
 function stopSp(){clearInterval(spTimer);if(spObs)spObs.disconnect();spObs=spLast=null;for(const f of document.querySelectorAll('.spb iframe'))f.remove()}
+/* Preview of the way to the venue, inside the concert sheet. Nothing is asked to Google or Waze until the person taps an option
+   (privacidad.html says so), and the button under the map always opens the real app, in case the map does not load. */
+const IR={
+  metro:{n:'Metro y micro',f:'r',a:'Google Maps',u:p=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(p)},
+  auto:{n:'En auto',f:'d',a:'Google Maps',u:p=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(p)},
+  waze:{n:'Waze',a:'Waze',u:p=>'https://waze.com/ul?navigate=yes&q='+encodeURIComponent(p)},
+  parking:{n:'Estacionamientos cerca',a:'Google Maps',u:p=>gm('estacionamiento cerca de '+p)}};
+/* Waze's map needs coordinates. Taken from OpenStreetMap by street address; a venue that is not here keeps only its Waze button */
+const COORD={"Teatro Cariola":[-33.4482,-70.6505],"Sala RBX":[-33.4569,-70.6291],"Teatro Caupolicán":[-33.4562,-70.6492],"Teatro Coliseo":[-33.4459,-70.6544],"Club Ámbar":[-33.4328,-70.6373],"Trotamundos Valparaíso":[-33.0428,-71.6229],"Teatro Teletón":[-33.4354,-70.6591],"Teatro San Martín":[-34.1703,-70.7466],"Santander Arena":[-33.4627,-70.6619],"Sala Metrónomo":[-33.4327,-70.6369],"Club Freedom":[-33.4291,-70.6467],"La Bodeguita de Nicanor":[-36.8144,-73.0577],"Bodeguita de Nicanor":[-36.8144,-73.0577],"Havana Club":[-36.8231,-73.0418],"Estadio Nacional":[-33.4644,-70.6133],"Epicentro":[-33.4394,-70.6478],"Club Subterráneo":[-33.4234,-70.6112],"Club Hípico":[-33.4639,-70.6686],"Club Chocolate":[-33.4322,-70.6374],"Club Blondie":[-33.4492,-70.6738],"Basel Venue":[-33.4242,-70.6535],"12 Lunas Restobar":[-29.9064,-71.2500]};
+let irDesde='';try{irDesde=localStorage.getItem('fr-desde')||''}catch(e){}
+const enChile=t=>/chile\s*$/i.test(t)?t:t+', Chile';
+function stopIr(){const v=$('#irV');if(!v)return;v.replaceChildren();for(const b of document.querySelectorAll('[data-ir]'))b.setAttribute('aria-pressed','false')}
+function verIr(k,cambiar){
+  const row=$('.ir'),v=$('#irV'),x=IR[k],p=row.dataset.place;stopIr();
+  row.querySelector(`[data-ir="${k}"]`).setAttribute('aria-pressed','true');
+  const abrir=`<a class="btn red" style="margin-top:8px" href="${esc(x.u(p))}">Abrir en ${x.a}</a>`;
+  if(x.f&&(cambiar||!irDesde)){
+    v.innerHTML=`<form data-irf="${k}"><label for="irD">¿Desde dónde sales?</label><input id="irD" maxlength="120" required autocomplete="street-address" placeholder="Ej: Plaza de Maipú" value="${esc(irDesde)}"><button class="btn" type="submit">Ver recorrido</button></form>${abrir}`;
+    $('#irD').focus();return}
+  const co=Object.hasOwn(COORD,row.dataset.v)?COORD[row.dataset.v]:null;
+  const src=x.f?`https://www.google.com/maps?saddr=${encodeURIComponent(enChile(irDesde))}&daddr=${encodeURIComponent(p)}&dirflg=${x.f}&hl=es-419&output=embed`
+    :k==='waze'?co&&`https://embed.waze.com/es-419/iframe?zoom=15&lat=${co[0]}&lon=${co[1]}&pin=1`
+    :`https://www.google.com/maps?q=${encodeURIComponent('estacionamiento cerca de '+p)}&hl=es-419&output=embed`;
+  const nota=!navigator.onLine?'Necesitas conexión para ver el mapa.':!src?'Waze no tiene vista previa de este recinto todavía.':k==='waze'?'Así está el tránsito cerca del recinto. La ruta la arma Waze al abrirlo.':'';
+  v.innerHTML=(x.f?`<p class="desde"><span>Desde: ${esc(irDesde)}</span><button type="button" data-irc="${k}">Cambiar</button></p>`:'')+(nota?`<p class="hint" style="margin:0 0 8px">${nota}</p>`:'')+abrir;
+  if(src&&navigator.onLine){const f=document.createElement('iframe');f.src=src;f.title=`${x.n}: vista previa`;f.referrerPolicy='strict-origin-when-cross-origin';v.insertBefore(f,v.lastElementChild)}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ir]'),c=e.target.closest('[data-irc]');
+  if(b)b.getAttribute('aria-pressed')==='true'?stopIr():verIr(b.dataset.ir);else if(c)verIr(c.dataset.irc,true)});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-irf]');if(!f)return;e.preventDefault();const t=$('#irD').value.trim();if(!t)return;
+  irDesde=t;try{localStorage.setItem('fr-desde',t)}catch(x){}verIr(f.dataset.irf)});
 function extras(c,part){
   const v=venue(c),ok=v!==PC,place=`${v}, ${c.c}, Chile`;
   const B=bands(c);
@@ -759,11 +791,8 @@ function extras(c,part){
   <a class="btn sm" href="https://www.deezer.com/search/${encodeURIComponent(b)}">Deezer</a>
   <a class="btn sm" href="https://www.setlist.fm/search?query=${encodeURIComponent(b)}">Último setlist</a></div>`).join('')}${I.map(b=>`<p style="margin:10px 0 6px"><b class="gt" style="font-size:18px">${esc(b)}</b></p>${spBox(b)}`).join('')}</div>`;
   }
-  return `${ok?`<div class="blk"><h4>Cómo llegar</h4><p class="hint" style="margin:0 0 8px">${esc(place)}</p><div class="row">
-  <a class="btn sm" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(place)}">Metro y micro</a>
-  <a class="btn sm" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${encodeURIComponent(place)}">En auto</a>
-  <a class="btn sm" href="https://waze.com/ul?navigate=yes&q=${encodeURIComponent(place)}">Waze</a>
-  <a class="btn sm" href="${gm('estacionamiento cerca de '+place)}">Estacionamientos cerca</a></div></div>`:''}
+  return `${ok?`<div class="blk"><h4>Cómo llegar</h4><p class="hint" style="margin:0 0 8px">${esc(place)}</p><div class="row ir" data-place="${esc(place)}" data-v="${esc(v==="Trotamundos"?v+" "+c.c:v)}">
+  ${Object.entries(IR).map(([k,x])=>`<button class="btn sm" type="button" data-ir="${k}" aria-pressed="false">${x.n}</button>`).join('')}</div><div class="irV" id="irV" aria-live="polite"></div></div>`:''}
   ${ok?`<div class="blk"><h4>Antes y después</h4><div id="lug"></div><div class="row" style="margin-top:8px">
   <a class="btn sm" href="${gm('bares cerca de '+place)}">Bares cerca</a>
   <a class="btn sm" href="${gm('comida cerca de '+place)}">Comida cerca</a>
