@@ -121,6 +121,8 @@ fieldset.vis{border:0;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap
 .ali span{font-size:14px;color:#cfcdc6}
 .setl{border-top:1px dashed var(--line);padding:4px 0}.setl summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}.setl summary::before{content:"+";font-family:"Special Elite";width:14px}.setl[open] summary::before{content:"–"}.setl summary::-webkit-details-marker{display:none}.setl summary .gt{font-size:20px}.setl small{color:var(--dim)}.setl ol{margin:6px 0 8px;padding-left:30px}.setl li{padding:2px 0;overflow-wrap:anywhere}.setl .cinta{list-style:none;counter-increment:list-item 0}.setT{margin:8px 0 0;font-family:"Special Elite";font-size:14px}
 .calm{flex-basis:100%}.calm summary{list-style:none;cursor:pointer;width:fit-content}.calm summary::-webkit-details-marker{display:none}
+/* concert buttons share the width of the row; the calendar takes a full row while it is open */
+.acc>*{flex:1 1 40%;white-space:nowrap}.acc .calm .btn{flex:1 1 auto}.acc .calm summary{width:100%}.acc .calm[open]{flex-basis:100%}
 .chk{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border:1px solid #333;font-family:"Special Elite";font-size:14px}
 .chk input{width:18px;height:18px;accent-color:var(--red)}
 .nw{margin:0 16px 14px;padding:14px;border-left:3px solid var(--red);background:#101010}
@@ -648,18 +650,20 @@ function openC(id){
   const c=byId[id];if(!c)return;openItem=id;
   const kv=[['Fecha',fecha(c)],['Hora',c.h],['Recinto',c.r+' · '+c.c],['Estilo',c.g],c.i?['Junto a',c.i]:null,['Precio',c.p],['Ticketera',c.t]].filter(Boolean);
   /* with more than two players the tickets button goes first */
+  const recu=window.frNativa?.recordatorio?.(c)||'';
   const oir=extras(c,'oir'),largo=oir.split('data-sp=').length>3;
   sheet(`<div class="grab"><span class="tag">${esc(fam(c.g))}</span><button class="x-close" type="button" data-close aria-label="Cerrar">×</button></div>
   <div class="det"><h2>${esc(c.b)}</h2><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
   ${c.n?`<p class="note">${esc(c.n)}</p>`:''}
   ${largo?'':oir}
-  <div class="row pad" style="padding-top:4px">${c.u?`<a class="btn red" href="${esc(c.u)}">Comprar entradas</a>`:`<span class="btn" aria-disabled="true" style="opacity:.5">Entradas por confirmar</span>`}
-  <details class="calm"><summary class="btn">Agregar al calendario</summary><div class="row" style="margin-top:8px">
+  <div class="row pad acc" style="padding-top:4px">${c.u?`<a class="btn red" href="${esc(c.u)}">Comprar entradas</a>`:`<span class="btn" aria-disabled="true" style="opacity:.5">Entradas por confirmar</span>`}
+  <button class="btn" type="button" id="bVoy" aria-pressed="${iVoy(id)}">${iVoy(id)?'Voy ✓':'Voy'}</button>
+  <details class="calm"><summary class="btn" aria-label="Agregar al calendario">Calendario</summary><div class="row" style="margin-top:8px">
   <a class="btn sm" href="${esc(gcal(c))}">Google Calendar</a>
   <a class="btn sm" href="${esc(ocal(c))}">Outlook</a>
   <a class="btn sm" href="${esc(icsUrl(c))}" data-ics="${esc(c.id)}" download="${esc(c.id)}-frozen-rites.ics">Apple / otro</a></div></details>
-  <button class="btn" type="button" id="bVoy" aria-pressed="${iVoy(id)}">${iVoy(id)?'Voy ✓':'Voy'}</button></div>
-  ${window.frNativa?.recordatorio?.(c)||''}
+  ${recu}</div>
+  ${recu?'<p class="hint pad" style="padding-top:0;padding-bottom:4px">Recuérdame te avisa en el teléfono el día antes y unas horas antes de que parta.</p>':''}
   <p class="hint pad" style="padding-top:0" id="voyN">${countVoy(id)} personas de la comunidad van</p>
   <div id="voyAdm"></div>
   ${largo?oir:''}

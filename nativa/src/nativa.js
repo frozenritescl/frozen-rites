@@ -157,13 +157,13 @@
 
   /* ---------- what the web app calls ---------- */
   let ficha = null;
-  const boton = on => on ? 'Recordatorio puesto ✓' : 'Recuérdame';
+  const boton = on => on ? 'Te aviso ✓' : 'Recuérdame';
   window.frNativa = {
     plataforma: cap.getPlatform(), web: WEB, volver: VOLVER, login, push, olvidar,
     recordatorio(c) {
       ficha = c;
       const on = guardados().includes(clave(c));
-      return `<div class="pad" style="padding-top:0"><button class="btn" type="button" id="natRec" aria-pressed="${on}">${boton(on)}</button><p class="hint" style="margin:6px 0 0">Tu teléfono te avisa el día antes y unas horas antes de que parta.</p></div>`;
+      return `<button class="btn" type="button" id="natRec" aria-pressed="${on}">${boton(on)}</button>`;
     },
     avisos(box) {
       box.hidden = false;
