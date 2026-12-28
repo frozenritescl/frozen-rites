@@ -169,6 +169,12 @@
       box.hidden = false;
       box.innerHTML = '<h3>Que no se te pase ninguna</h3><p class="hint" style="margin:6px 0 0">Entra a un concierto de la agenda y toca <b>Recuérdame</b>. Tu teléfono te avisa el día antes y unas horas antes, aunque no tengas internet.</p>';
     },
+    // A web view can neither share nor download a picture: save it to a temporary file and share that.
+    async compartirImagen(f) {
+      const data = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => mal(r.error); r.readAsDataURL(f); });
+      const { uri } = await Filesystem.writeFile({ path: f.name, data, directory: 'CACHE' });
+      await Share.share({ files: [uri] }).catch(e => { if (!/cancel/i.test(e.message || '')) toast('No se pudo compartir la imagen'); });
+    },
     _: { extraer, valido, avisosDe, clave, numero, parametros, actualizar, repasar }
   };
 

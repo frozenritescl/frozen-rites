@@ -224,3 +224,11 @@ test('si ese correo ya tenía cuenta, Google entra a esa cuenta', async () => {
   const otra = await entraConGoogle({ hash: '#error=x&error_code=email_exists' });
   assert.ok(otra.b); assert.deepEqual(otra.pasos, []);
 });
+
+test('la página del fanzine se comparte como imagen desde un archivo temporal', async () => {
+  const { ventana, n, llamadas } = telefono();
+  ventana.FileReader = class { readAsDataURL() { this.result = 'data:image/jpeg;base64,QUJD'; this.onload(); } };
+  await n.compartirImagen({ name: 'fanzine.jpg' });
+  assert.deepEqual(plano(llamadas[0]), ['Filesystem.writeFile', { path: 'fanzine.jpg', data: 'QUJD', directory: 'CACHE' }]);
+  assert.equal(llamadas[1][0], 'Share.share');
+});
