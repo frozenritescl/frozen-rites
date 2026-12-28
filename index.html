@@ -106,7 +106,7 @@ fieldset.vis{border:0;padding:0;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap
 .blk{margin:6px 16px 14px;padding:12px;border:1px dashed #444}
 .blk h4{margin:0 0 8px;font-family:"Pirata One";font-weight:400;font-size:24px}
 .blk .row .btn{flex:1 1 auto}
-.ir .btn{flex:1 1 40%}.irV{margin-top:10px}.irV iframe{display:block;border:0;width:100%;height:340px;background:#222}.irV form{display:grid;gap:8px}.irV input{width:100%;min-height:46px;padding:0 12px;background:#111;border:1px solid var(--line);color:var(--ink);font-size:16px;border-radius:2px}.irV .btn{width:100%}.irV .desde{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:14px}.irV .desde button{flex:none;background:none;border:0;min-height:44px;text-decoration:underline;font-size:14px}
+.blk .ir .btn{flex:1 1 40%}.irV{margin-top:10px}.irV iframe{display:block;border:0;width:100%;height:340px;background:#222}.irV form{display:grid;gap:8px}.irV input{width:100%;min-height:46px;padding:0 12px;background:#111;border:1px solid var(--line);color:var(--ink);font-size:16px;border-radius:2px}.irV .btn{width:100%}.irV .desde{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:14px}.irV .desde button{flex:none;background:none;border:0;min-height:44px;text-decoration:underline;font-size:14px}
 .spb{margin:0 0 8px;height:152px;border-radius:12px;background:#282828;color:#bbb;display:flex;align-items:center;justify-content:center;font-size:14px}.spb iframe{display:block;border:0;border-radius:12px}
 .oir p{margin:6px 0}.oir .gt{font-size:20px}.oir .hint{margin:0}
 .lug{padding:8px 0;border-top:1px dashed #333}
@@ -747,7 +747,7 @@ const IR={
   metro:{n:'Metro y micro',f:'r',a:'Google Maps',u:p=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(p)},
   auto:{n:'En auto',f:'d',a:'Google Maps',u:p=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(p)},
   waze:{n:'Waze',a:'Waze',u:p=>'https://waze.com/ul?navigate=yes&q='+encodeURIComponent(p)},
-  parking:{n:'Estacionamientos cerca',a:'Google Maps',u:p=>gm('estacionamiento cerca de '+p)}};
+  parking:{n:'Estacionar',a:'Google Maps',u:p=>gm('estacionamiento cerca de '+p)}};
 /* Waze's map needs coordinates. Taken from OpenStreetMap by street address; a venue that is not here keeps only its Waze button */
 const COORD={"Teatro Cariola":[-33.4482,-70.6505],"Sala RBX":[-33.4569,-70.6291],"Teatro Caupolicán":[-33.4562,-70.6492],"Teatro Coliseo":[-33.4459,-70.6544],"Club Ámbar":[-33.4328,-70.6373],"Trotamundos Valparaíso":[-33.0428,-71.6229],"Teatro Teletón":[-33.4354,-70.6591],"Teatro San Martín":[-34.1703,-70.7466],"Santander Arena":[-33.4627,-70.6619],"Sala Metrónomo":[-33.4327,-70.6369],"Club Freedom":[-33.4291,-70.6467],"La Bodeguita de Nicanor":[-36.8144,-73.0577],"Bodeguita de Nicanor":[-36.8144,-73.0577],"Havana Club":[-36.8231,-73.0418],"Estadio Nacional":[-33.4644,-70.6133],"Epicentro":[-33.4394,-70.6478],"Club Subterráneo":[-33.4234,-70.6112],"Club Hípico":[-33.4639,-70.6686],"Club Chocolate":[-33.4322,-70.6374],"Club Blondie":[-33.4492,-70.6738],"Basel Venue":[-33.4242,-70.6535],"12 Lunas Restobar":[-29.9064,-71.2500]};
 let irDesde='';try{irDesde=localStorage.getItem('fr-desde')||''}catch(e){}
