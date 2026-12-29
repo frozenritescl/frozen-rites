@@ -45,7 +45,7 @@ button{cursor:pointer}
 main{max-width:720px;margin:0 auto;padding:0 0 calc(96px + env(safe-area-inset-bottom))}
 section[data-v]{display:none}
 section[data-v].on{display:block}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#050505;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#050505;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{background:none;border:0;min-height:62px;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--dim);font-family:"Special Elite";font-size:13px}
 nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-current=true]{color:var(--ink)}
@@ -269,7 +269,28 @@ form.f textarea,form.f input,form.f select{background:#e6e4df;border-color:#5553
 .meses button.vacio{opacity:.45}
 [data-v=noticias] .btn.red,[data-v=comunidad] .btn.red,[data-v=tiendas] .btn.red,[data-v=rituales] .btn.red,#nickS .btn.red{background:#141413;border-color:#141413;color:#e6e4df}
 [data-v=noticias] .chk input,[data-v=comunidad] .chk input,[data-v=tiendas] .chk input{accent-color:#141413}
+/* efemérides: destacado arriba del inicio y lista */
+@media(max-width:480px){nav.tabs button{font-size:min(11px,2.9vw);letter-spacing:-.02em}}
+.efe{background:#1c1c1b;color:#e6e4df;--ink:#e6e4df;border-bottom:3px solid #8f8d89}
+.efe img,.efl img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.efl img{filter:grayscale(1)}
+.efe .eb{padding:20px 18px 24px}
+.efe h2{font-size:clamp(42px,12vw,64px);line-height:1;text-wrap:balance;overflow-wrap:anywhere}
+.efe p,.efl p{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.efe p.ed,.efl p.ed{margin:0 0 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.efe p.ed{color:#c8c6c1}
+.efe p.ec{color:#a9a7a2;font-size:13px}
+.efl p.ec{color:var(--dim);font-size:13px}
+.efe .row{margin-top:16px}
+.efe .btn{border-color:#e6e4df}
+.efe .btn.on{background:#e6e4df;color:#141413}
+@media(min-width:700px){.efe{display:grid;grid-template-columns:1fr 1fr}.efe img{aspect-ratio:auto;height:100%;min-height:380px}.efe .eb:only-child{grid-column:1/-1}.efe .eb{align-self:center}.efe h2{font-size:52px}}
+.efl{margin:0 16px 20px;background:var(--paper);box-shadow:0 0 0 1px #141413,4px 4px 0 var(--drop)}
+.efl .eb{padding:14px}
+.efl h3{font-size:32px;overflow-wrap:anywhere}
+.efl .btn{margin-top:12px}
 /* === MODO OSCURO (generado desde TEMA WEB) === */
+html.oscuro .efe,html.oscuro .efl{box-shadow:0 0 0 1px #8f8d89}
 html.oscuro{color-scheme:dark;--bg:#151514;--ink:#e6e4df;--dim:#a9a7a2;--line:#3d3c39;--paper:#1e1e1c;--bone:#e6e4df;--ash:#55534f;--drop:#000;--red:#c8261b}
 html.oscuro body{background:#151514 repeating-linear-gradient(0deg,#0000000a 0 1px,#0000 1px 3px);color:#cfcdc8}
 html.oscuro .top{background:#0b0b0a}
@@ -377,6 +398,7 @@ body.fzprint .sheet,body.fzprint .sheet .in{position:static;max-height:none;max-
 <main>
 <!-- AGENDA -->
 <section data-v="agenda" class="on">
+  <div id="efeTop"></div>
   <div class="hero" id="hero">
     <canvas id="fire" aria-hidden="true"></canvas>
     <p class="kick">La próxima tocata</p>
@@ -423,6 +445,12 @@ body.fzprint .sheet,body.fzprint .sheet .in{position:static;max-height:none;max-
 </section>
 
 <!-- COMUNIDAD -->
+<section data-v="efemerides">
+  <div class="sh"><h2>Efemérides</h2></div>
+  <p class="hint pad" style="padding-top:0">Fechas que marcaron al metal y a nosotros.</p>
+  <div id="efeList"></div>
+</section>
+
 <section data-v="comunidad">
   <div id="fzBox"></div>
   <div class="sh"><h2>Desde la tocata</h2><small id="pCount"></small></div>
@@ -503,6 +531,7 @@ body.fzprint .sheet,body.fzprint .sheet .in{position:static;max-height:none;max-
   <button type="button" data-t="agenda" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
   <button type="button" data-t="noticias"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 16h4"/></svg>Noticias</button>
   <button type="button" data-t="rituales"><svg viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2"/><path d="M20 4v14h-5a2 2 0 0 0-2 2"/></svg>Rituales</button>
+  <button type="button" data-t="efemerides"><svg viewBox="0 0 24 24"><path d="M12 9c2-2 1.6-4 0-6-1.6 2-2 4 0 6zM9 9h6v12H9zM5 21h14"/></svg>Efemérides</button>
   <button type="button" data-t="comunidad"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Tocatas</button>
   <button type="button" data-t="tiendas"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Concursos</button>
 </nav>
@@ -883,10 +912,33 @@ renderRit();
 $('#rgrid').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)openR(b.dataset.r)});
 
 /* tabs */
-const views=['agenda','noticias','rituales','comunidad','tiendas'];
+const views=['agenda','noticias','rituales','efemerides','comunidad','tiendas'];
 function go(v){if(!views.includes(v))v='agenda';for(const s of document.querySelectorAll('section[data-v]'))s.classList.toggle('on',s.dataset.v===v);for(const b of document.querySelectorAll('nav.tabs button'))b.setAttribute('aria-current',b.dataset.t===v);scrollTo(0,0);store('fr-tab',v)}
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){history.replaceState(null,'','#'+b.dataset.t);go(b.dataset.t)}});
 addEventListener('hashchange',()=>fzHash()||go(location.hash.slice(1)));
+
+/* efemérides: loaded once in frozenrites.cl/admin; the website publishes the list and the app reads it.
+   The last list is kept on the phone, so it also works offline. The highlight ends by date (featured_until, included). */
+const EFE_URL=WEB+'/efemerides.json';
+const isoDay=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+let EFE=(()=>{try{const x=JSON.parse(store('fr-efe')||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}})();
+function efeHtml(x,top){
+  const [a,m,d]=String(x.date).split('-').map(Number),https=u=>/^https:\/\//.test(u||''),h=top?'h2':'h3';
+  return `<article class="${top?'efe':'efl'}">${https(x.image)?`<img src="${esc(x.image)}" alt="${esc(x.image_alt)}"${top?'':' loading="lazy"'}>`:''}<div class="eb">
+  <p class="ed">${d} de ${MES[m-1]} de ${a}</p><${h}>${esc(x.title)}</${h}>${x.text?`<p>${lw(x.text)}</p>`:''}
+  ${https(x.url)||top?`<div class="row">${https(x.url)?`<a class="btn ${top?'on':''}" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.button||'Ver la efeméride')}</a>`:''}${top?'<a class="btn" href="#efemerides">Ver todas</a>':''}</div>`:''}
+  ${x.image_credit?`<p class="ec">${esc(x.image_credit)}</p>`:''}</div></article>`}
+function renderEfe(){
+  const hoy=isoDay(new Date()),top=EFE.find(x=>x.featured_from&&x.featured_from<=hoy&&hoy<=x.featured_until);
+  $('#efeTop').innerHTML=top?efeHtml(top,true):'';
+  $('#efeList').innerHTML=EFE.length?EFE.map(x=>efeHtml(x,false)).join(''):'<p class="empty">Pronto, la primera efeméride.</p>';
+}
+async function loadEfe(){
+  try{const r=await fetch(EFE_URL,{credentials:'omit'});if(!r.ok)return;const {items}=await r.json();if(!Array.isArray(items))return;
+    const nu=JSON.stringify(items);if(nu===JSON.stringify(EFE))return;EFE=items;store('fr-efe',nu);renderEfe()}catch(e){}
+}
+renderEfe();loadEfe();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderEfe();loadEfe()}});
 
 /* apodo */
 /* cuenta */
