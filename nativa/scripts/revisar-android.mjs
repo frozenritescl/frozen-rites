@@ -8,6 +8,7 @@ const [pagina] = await (await fetch('http://localhost:9222/json')).json();
 const ws = new WebSocket(pagina.webSocketDebuggerUrl);
 await new Promise((ok, mal) => { ws.onopen = ok; ws.onerror = mal; });
 let n = 0;
+const manda = (method, params) => ws.send(JSON.stringify({ id: ++n, method, params }));
 const evalua = expression => new Promise((ok, mal) => {
   const id = ++n;
   const oye = e => {
@@ -54,6 +55,28 @@ execSync('adb exec-out screencap -p > /tmp/video.png', { shell: '/bin/bash' });
 adb('shell input keyevent 3'); await espera(3000);
 assert.equal(await evalua(`document.querySelectorAll('.ytb iframe').length`), 0, 'el video no sigue sonando con la app cerrada');
 adb('shell am start -W -n cl.frozenrites.app/.LauncherActivity'); await espera(3000);
+// Map previews load inside the concert sheet. A link inside a map that asks for a new window must open outside the app.
+await evalua(`(() => { document.querySelector('.sheet.on [data-close]')?.click(); localStorage.setItem('fr-desde', 'Plaza de Maipú'); location.reload(); })()`); await espera(5000);
+await evalua(`(() => { for (const e of document.querySelectorAll('#list .ev')) { e.click(); if (document.querySelector('.sheet.on [data-ir]')) return; document.querySelector('.sheet.on [data-close]').click(); } })()`);
+for (const cual of ['auto', 'waze']) {
+  await evalua(`document.querySelector('[data-ir="${cual}"]').click()`); await espera(500);
+  const src = await evalua(`(() => { const f = document.querySelector('#irV iframe'); f?.scrollIntoView({ block: 'center' }); return f?.src || ''; })()`); await espera(9000);
+  console.log('mapa', cual + ':', src);
+  assert.match(src, cual === 'waze' ? /^https:\/\/embed\.waze\.com\// : /^https:\/\/www\.google\.com\/maps/);
+  execSync(`adb exec-out screencap -p > /tmp/mapa-${cual}.png`, { shell: '/bin/bash' });
+}
+const enlace = await evalua(`(async () => {
+  const f = document.createElement('iframe'); f.srcdoc = '<a target="_blank" href="https://www.google.com/maps?q=Santiago" style="position:fixed;inset:0;background:#fff">mapa</a>';
+  document.querySelector('#irV').replaceChildren(f); await new Promise(r => f.onload = r); f.scrollIntoView({ block: 'center' });
+  const r = f.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2];
+})()`);
+for (const type of ['mousePressed', 'mouseReleased']) manda('Input.dispatchMouseEvent', { type, x: enlace[0], y: enlace[1], button: 'left', clickCount: 1 });
+await espera(4000);
+const delante = adb('shell dumpsys activity activities').match(/(?:topResumedActivity|ResumedActivity)[=:].*/)?.[0] || '';
+console.log('al tocar un enlace del mapa queda delante:', delante);
+assert.doesNotMatch(delante, /cl\.frozenrites\.app/, 'el enlace del mapa abre fuera de la app');
+adb('shell am start -W -n cl.frozenrites.app/.LauncherActivity'); await espera(2000);
+assert.equal(await evalua('location.origin'), 'https://cl.frozenrites.app', 'el mapa no reemplaza a la app');
 const agenda = await evalua(`fetch(frNativa.web + 'index.html').then(r => r.text()).then(t => frNativa._.extraer(t).cs.length)`);
 assert.ok(agenda > 0); console.log('conciertos leídos de la página publicada:', agenda);
 const token = await evalua(`(async () => {
