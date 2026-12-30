@@ -269,7 +269,14 @@ form.f textarea,form.f input,form.f select{background:#e6e4df;border-color:#5553
 .meses button.vacio{opacity:.45}
 [data-v=noticias] .btn.red,[data-v=comunidad] .btn.red,[data-v=tiendas] .btn.red,[data-v=rituales] .btn.red,#nickS .btn.red{background:#141413;border-color:#141413;color:#e6e4df}
 [data-v=noticias] .chk input,[data-v=comunidad] .chk input,[data-v=tiendas] .chk input{accent-color:#141413}
-/* efemérides: destacado arriba del inicio y lista */
+/* efemérides: banner arriba del inicio y lista */
+.efb{background:#1c1c1b;color:#e6e4df;border-bottom:3px solid #8f8d89}
+.efs{display:grid}.efs .efe{grid-area:1/1;position:relative;border-bottom:0;opacity:0;transition:opacity .5s}.efs .efe.on{opacity:1;z-index:1}
+.efe h2 a{text-decoration:none}.efe h2 a::after{content:"";position:absolute;inset:0}.efe .row{position:relative;z-index:1;width:fit-content}
+.efn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-top:1px solid #55534f;font-size:14px;color:#a9a7a2}.efn span{flex:1}
+.efn button{width:44px;height:44px;border:1px solid #a9a7a2;background:none;color:#e6e4df;font-size:20px;line-height:1}.efn svg{display:block;width:16px;height:16px;margin:auto;fill:currentColor}
+.efl{scroll-margin-top:76px}
+@media(prefers-reduced-motion:reduce){.efs .efe{transition:none}}
 @media(max-width:480px){nav.tabs button{font-size:min(11px,2.9vw);letter-spacing:-.02em}}
 .efe{background:#1c1c1b;color:#e6e4df;--ink:#e6e4df;border-bottom:3px solid #8f8d89}
 .efe img,.efl img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
@@ -290,7 +297,7 @@ form.f textarea,form.f input,form.f select{background:#e6e4df;border-color:#5553
 .efl h3{font-size:32px;overflow-wrap:anywhere}
 .efl .btn{margin-top:12px}
 /* === MODO OSCURO (generado desde TEMA WEB) === */
-html.oscuro .efe,html.oscuro .efl{box-shadow:0 0 0 1px #8f8d89}
+html.oscuro .efb,html.oscuro .efl{box-shadow:0 0 0 1px #8f8d89}
 html.oscuro{color-scheme:dark;--bg:#151514;--ink:#e6e4df;--dim:#a9a7a2;--line:#3d3c39;--paper:#1e1e1c;--bone:#e6e4df;--ash:#55534f;--drop:#000;--red:#c8261b}
 html.oscuro body{background:#151514 repeating-linear-gradient(0deg,#0000000a 0 1px,#0000 1px 3px);color:#cfcdc8}
 html.oscuro .top{background:#0b0b0a}
@@ -918,19 +925,34 @@ document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target
 addEventListener('hashchange',()=>fzHash()||go(location.hash.slice(1)));
 
 /* efemérides: loaded once in frozenrites.cl/admin; the website publishes the list and the app reads it.
-   The last list is kept on the phone, so it also works offline. The highlight ends by date (featured_until, included). */
+   The last list is kept on the phone, so it also works offline. In the banner they take turns: the ones within their days
+   (featured_until, included) go first. Same order as Ephemeris::banner() on the website. */
 const EFE_URL=WEB+'/efemerides.json';
 const isoDay=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
 let EFE=(()=>{try{const x=JSON.parse(store('fr-efe')||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}})();
 function efeHtml(x,top){
   const [a,m,d]=String(x.date).split('-').map(Number),https=u=>/^https:\/\//.test(u||''),h=top?'h2':'h3';
-  return `<article class="${top?'efe':'efl'}">${https(x.image)?`<img src="${esc(x.image)}" alt="${esc(x.image_alt)}"${top?'':' loading="lazy"'}>`:''}<div class="eb">
-  <p class="ed">${d} de ${MES[m-1]} de ${a}</p><${h}>${esc(x.title)}</${h}>${x.text?`<p>${lw(x.text)}</p>`:''}
+  return `<article class="${top?'efe':'efl'}"${top?'':` id="efe-${esc(x.id)}"`}>${https(x.image)?`<img src="${esc(x.image)}" alt="${esc(x.image_alt)}"${top?'':' loading="lazy"'}>`:''}<div class="eb">
+  <p class="ed">${d} de ${MES[m-1]} de ${a}</p><${h}>${top?`<a href="#efemerides" data-efe="${esc(x.id)}">${esc(x.title)}</a>`:esc(x.title)}</${h}>${x.text?`<p>${lw(x.text)}</p>`:''}
   ${https(x.url)||top?`<div class="row">${https(x.url)?`<a class="btn ${top?'on':''}" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.button||'Ver la efeméride')}</a>`:''}${top?'<a class="btn" href="#efemerides">Ver todas</a>':''}</div>`:''}
   ${x.image_credit?`<p class="ec">${esc(x.image_credit)}</p>`:''}</div></article>`}
+let efeKey='',efeN=0,efeI=0,efeT,efeX=0,efeStop=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function efeVer(i){
+  efeI=efeN?(i+efeN)%efeN:0;document.querySelectorAll('.efs .efe').forEach((e,j)=>{e.classList.toggle('on',j===efeI);e.inert=j!==efeI});
+  if(efeN>1){$('#efeC').textContent=`${efeI+1} de ${efeN}`;const p=$('[data-ef=p]');p.setAttribute('aria-label',efeStop?'Que pasen solas':'Pausar');p.querySelector('path').setAttribute('d',efeStop?'M4 2l10 6-10 6z':'M3 2h4v12H3zM9 2h4v12H9z')}
+  efeGo()}
+function efeGo(){clearInterval(efeT);if(efeN>1&&!efeStop)efeT=setInterval(()=>{if(!document.hidden&&$('[data-v=agenda]').classList.contains('on')&&!$('#efeTop').matches(':hover,:focus-within'))efeVer(efeI+1)},7000)}
+$('#efeTop').addEventListener('click',e=>{const b=e.target.closest('[data-ef]'),a=e.target.closest('[data-efe]');
+  if(b){if(b.dataset.ef==='p')efeStop=!efeStop;efeVer(efeI+(+b.dataset.ef||0))}
+  if(a){e.preventDefault();history.replaceState(null,'','#efemerides');go('efemerides');document.getElementById('efe-'+a.dataset.efe)?.scrollIntoView()}});
+$('#efeTop').addEventListener('touchstart',e=>{efeX=e.changedTouches[0].clientX},{passive:true});
+$('#efeTop').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-efeX;if(efeN>1&&Math.abs(d)>45)efeVer(efeI+(d<0?1:-1))},{passive:true});
 function renderEfe(){
-  const hoy=isoDay(new Date()),top=EFE.find(x=>x.featured_from&&x.featured_from<=hoy&&hoy<=x.featured_until);
-  $('#efeTop').innerHTML=top?efeHtml(top,true):'';
+  const hoy=isoDay(new Date()),B=EFE.filter(x=>x.featured_from&&x.featured_from<=hoy),dias=x=>hoy<=x.featured_until;
+  const L=[...B.filter(dias),...B.filter(x=>!dias(x))].slice(0,8),k=JSON.stringify(L);
+  if(k!==efeKey){efeKey=k;efeN=L.length;efeI=0;
+    $('#efeTop').innerHTML=efeN?`<div class="efb" role="group" aria-roledescription="carrusel" aria-label="Efemérides"><div class="efs">${L.map(x=>efeHtml(x,true)).join('')}</div>${efeN>1?`<div class="efn"><span id="efeC"></span><button type="button" data-ef="p"><svg viewBox="0 0 16 16" aria-hidden="true"><path/></svg></button><button type="button" data-ef="-1" aria-label="Efeméride anterior">‹</button><button type="button" data-ef="1" aria-label="Efeméride siguiente">›</button></div>`:''}</div>`:'';
+    efeVer(0)}
   $('#efeList').innerHTML=EFE.length?EFE.map(x=>efeHtml(x,false)).join(''):'<p class="empty">Pronto, la primera efeméride.</p>';
 }
 async function loadEfe(){
