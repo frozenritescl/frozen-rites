@@ -271,27 +271,26 @@ form.f textarea,form.f input,form.f select{background:#e6e4df;border-color:#5553
 [data-v=noticias] .chk input,[data-v=comunidad] .chk input,[data-v=tiendas] .chk input{accent-color:#141413}
 /* efemérides: banner arriba del inicio y lista */
 .efb{background:#1c1c1b;color:#e6e4df;border-bottom:3px solid #8f8d89}
-.efs{display:grid}.efs .efe{grid-area:1/1;position:relative;border-bottom:0;opacity:0;transition:opacity .5s}.efs .efe.on{opacity:1;z-index:1}
+.efs{display:grid}.efs .efe{display:flex;grid-area:1/1;position:relative;border-bottom:0;opacity:0;transition:opacity .5s}.efs .efe.on{opacity:1;z-index:1}
 .efe h2 a{text-decoration:none}.efe h2 a::after{content:"";position:absolute;inset:0}.efe .row{position:relative;z-index:1;width:fit-content}
-.efn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-top:1px solid #55534f;font-size:14px;color:#a9a7a2}.efn span{flex:1}
-.efn button{width:44px;height:44px;border:1px solid #a9a7a2;background:none;color:#e6e4df;font-size:20px;line-height:1}.efn svg{display:block;width:16px;height:16px;margin:auto;fill:currentColor}
+.efn{display:flex;align-items:center;gap:2px;padding:0 6px 0 14px;border-top:1px solid #55534f;font-size:14px;color:#a9a7a2}.efn span{flex:1}
+.efn button{width:44px;height:44px;border:0;background:none;color:#e6e4df;font-size:20px;line-height:1}.efn svg{display:block;width:16px;height:16px;margin:auto;fill:currentColor}
 .efl{scroll-margin-top:76px}
 @media(prefers-reduced-motion:reduce){.efs .efe{transition:none}}
 @media(max-width:480px){nav.tabs button{font-size:min(11px,2.9vw);letter-spacing:-.02em}}
 .efe{background:#1c1c1b;color:#e6e4df;--ink:#e6e4df;border-bottom:3px solid #8f8d89}
-.efe img,.efl img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.efl img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.efe img{display:block;flex:none;width:36%;max-width:260px;min-height:172px;object-fit:cover}
 .efl img{filter:grayscale(1)}
-.efe .eb{padding:20px 18px 24px}
-.efe h2{font-size:clamp(42px,12vw,64px);line-height:1;text-wrap:balance;overflow-wrap:anywhere}
+.efe .eb{flex:1;align-self:center;padding:14px 16px}
+.efe h2{font-size:clamp(28px,8vw,44px);line-height:1;text-wrap:balance;overflow-wrap:anywhere}
 .efe p,.efl p{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .efe p.ed,.efl p.ed{margin:0 0 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
-.efe p.ed{color:#c8c6c1}
-.efe p.ec{color:#a9a7a2;font-size:13px}
+.efe p.ed{color:#c8c6c1;font-size:12px;letter-spacing:.06em;margin-bottom:6px}
 .efl p.ec{color:var(--dim);font-size:13px}
-.efe .row{margin-top:16px}
+.efe .row{margin-top:10px}
 .efe .btn{border-color:#e6e4df}
 .efe .btn.on{background:#e6e4df;color:#141413}
-@media(min-width:700px){.efe{display:grid;grid-template-columns:1fr 1fr}.efe img{aspect-ratio:auto;height:100%;min-height:380px}.efe .eb:only-child{grid-column:1/-1}.efe .eb{align-self:center}.efe h2{font-size:52px}}
 .efl{margin:0 16px 20px;background:var(--paper);box-shadow:0 0 0 1px #141413,4px 4px 0 var(--drop)}
 .efl .eb{padding:14px}
 .efl h3{font-size:32px;overflow-wrap:anywhere}
@@ -933,9 +932,9 @@ let EFE=(()=>{try{const x=JSON.parse(store('fr-efe')||'[]');return Array.isArray
 function efeHtml(x,top){
   const [a,m,d]=String(x.date).split('-').map(Number),https=u=>/^https:\/\//.test(u||''),h=top?'h2':'h3';
   return `<article class="${top?'efe':'efl'}"${top?'':` id="efe-${esc(x.id)}"`}>${https(x.image)?`<img src="${esc(x.image)}" alt="${esc(x.image_alt)}"${top?'':' loading="lazy"'}>`:''}<div class="eb">
-  <p class="ed">${d} de ${MES[m-1]} de ${a}</p><${h}>${top?`<a href="#efemerides" data-efe="${esc(x.id)}">${esc(x.title)}</a>`:esc(x.title)}</${h}>${x.text?`<p>${lw(x.text)}</p>`:''}
-  ${https(x.url)||top?`<div class="row">${https(x.url)?`<a class="btn ${top?'on':''}" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.button||'Ver la efeméride')}</a>`:''}${top?'<a class="btn" href="#efemerides">Ver todas</a>':''}</div>`:''}
-  ${x.image_credit?`<p class="ec">${esc(x.image_credit)}</p>`:''}</div></article>`}
+  <p class="ed">${d} de ${MES[m-1]} de ${a}</p><${h}>${top?`<a href="#efemerides" data-efe="${esc(x.id)}">${esc(x.title)}</a>`:esc(x.title)}</${h}>${x.text&&!top?`<p>${lw(x.text)}</p>`:''}
+  ${https(x.url)?`<div class="row"><a class="btn ${top?'sm on':''}" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.button||'Ver la efeméride')}</a></div>`:''}
+  ${x.image_credit&&!top?`<p class="ec">${esc(x.image_credit)}</p>`:''}</div></article>`}
 let efeKey='',efeN=0,efeI=0,efeT,efeX=0,efeStop=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function efeVer(i){
   efeI=efeN?(i+efeN)%efeN:0;document.querySelectorAll('.efs .efe').forEach((e,j)=>{e.classList.toggle('on',j===efeI);e.inert=j!==efeI});
