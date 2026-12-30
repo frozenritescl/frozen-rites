@@ -1,0 +1,12 @@
+{
+  "appId": "cl.frozenrites.app",
+  "appName": "Frozen Rites",
+  "webDir": "www",
+  "server": { "hostname": "cl.frozenrites.app" },
+  "backgroundColor": "#141413",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover", "style": "DARK" },
+    "PushNotifications": { "presentationOptions": ["alert", "sound"] },
+    "LocalNotifications": { "smallIcon": "ic_notification_icon", "iconColor": "#141413" }
+  }
+}

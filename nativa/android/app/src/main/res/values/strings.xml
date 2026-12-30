@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Frozen Rites</string>
+    <string name="title_activity_main">Frozen Rites</string>
+    <string name="package_name">cl.frozenrites.app</string>
+    <string name="custom_url_scheme">cl.frozenrites.app</string>
+</resources>
