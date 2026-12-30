@@ -30,6 +30,12 @@ const altos = await evalua(`[parseFloat(getComputedStyle(document.querySelector(
 // Chromium 140+ gives the page the full screen and the header adds the padding. Before that, Capacitor shrinks the web view.
 assert.ok(altos[0] > 10 || altos[2] > 20, 'la cabecera deja libre la barra del teléfono'); assert.ok(altos[1], 'las letras están en la app');
 
+// The list comes from frozenrites.cl. Its server may be busy, so what loads is reported, not required.
+execSync('adb exec-out screencap -p > /tmp/efemerides.png', { shell: '/bin/bash' });
+const efemerides = await evalua(`(() => { const L = [...document.querySelectorAll('.efs .efe')]; return [L.length, L.filter(e => { const i = e.querySelector('img'); return i && i.complete && i.naturalWidth > 0; }).length]; })()`);
+console.log('efemérides en el banner, y con su imagen cargada:', efemerides);
+assert.ok(await evalua(`[...document.querySelectorAll('nav.tabs button')].every(b => b.scrollWidth <= b.clientWidth + 1)`), 'los nombres de abajo caben');
+
 await evalua(`document.querySelector('#list .ev').click()`);
 await evalua(`document.querySelector('#natRec').click()`); await espera(2500);
 const titulos = await pendientes();

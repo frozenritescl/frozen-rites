@@ -27,6 +27,7 @@ tiene "$(adb shell am start -W -a android.intent.action.VIEW -d 'cl.frozenrites.
 sleep 2
 adb shell pidof $ID
 node scripts/revisar-android.mjs
+foto android-efemerides /tmp/efemerides.png
 foto android-ficha /tmp/ficha.png
 foto android-video /tmp/video.png
 foto android-mapa-auto /tmp/mapa-auto.png
